@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cert Tracker Pro — 产品认证项目管理</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#f4f5f7;--surface:#ffffff;--surface2:#f8f9fb;--border:#e2e5ea;--border2:#c8cdd6;
+  --text:#1a1d23;--muted:#6b7280;--hint:#9ca3af;
+  --blue:#2563eb;--blue-lt:#eff6ff;--blue-bd:#bfdbfe;
+  --green:#059669;--green-lt:#ecfdf5;--green-bd:#a7f3d0;
+  --amber:#d97706;--amber-lt:#fffbeb;--amber-bd:#fde68a;
+  --red:#dc2626;--red-lt:#fef2f2;--red-bd:#fecaca;
+  --purple:#7c3aed;--purple-lt:#f5f3ff;--purple-bd:#ddd6fe;
+  --teal:#0891b2;--teal-lt:#ecfeff;--teal-bd:#a5f3fc;
+  --orange:#ea580c;--orange-lt:#fff7ed;--orange-bd:#fed7aa;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5}
+/* Layout */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:20px}
+/* Sidebar */
+.sb-logo{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-logomark{width:32px;height:32px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:500;color:#fff;flex-shrink:0}
+.sb-logotext{font-size:13px;font-weight:600}
+.sb-logosub{font-size:10px;color:var(--muted)}
+.sb-section{padding:10px 8px 2px}
+.sb-sec-label{font-size:10px;font-weight:600;color:var(--hint);letter-spacing:.08em;text-transform:uppercase;padding:0 8px;margin-bottom:3px}
+.nav-btn{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;color:var(--muted);font-size:12.5px;border:none;background:none;width:100%;text-align:left;transition:all .12s;font-family:var(--sans)}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.active{background:var(--blue-lt);color:var(--blue);font-weight:500}
+.nav-ico{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.nav-btn.active .nav-ico{opacity:1}
+.nbadge{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:20px;font-weight:600}
+.nbadge.red{background:var(--red);color:#fff}
+.nbadge.amber{background:var(--amber);color:#fff}
+.nbadge.blue{background:var(--blue);color:#fff}
+.sb-bottom{margin-top:auto;padding:10px 8px;border-top:1px solid var(--border)}
+/* Topbar */
+.tb-title{font-size:15px;font-weight:600}
+.tb-sub{font-size:11.5px;color:var(--muted)}
+/* Views */
+.view{display:none}.view.active{display:block}
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:600}
+/* Grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Stats */
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:12px 14px}
+.stat-lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:600;font-family:var(--mono);line-height:1}
+.stat-val.blue{color:var(--blue)}.stat-val.green{color:var(--green)}.stat-val.amber{color:var(--amber)}.stat-val.red{color:var(--red)}.stat-val.purple{color:var(--purple)}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:3px}
+/* Badges */
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.badge.blue{background:var(--blue-lt);color:var(--blue);border:1px solid var(--blue-bd)}
+.badge.green{background:var(--green-lt);color:var(--green);border:1px solid var(--green-bd)}
+.badge.amber{background:var(--amber-lt);color:var(--amber);border:1px solid var(--amber-bd)}
+.badge.red{background:var(--red-lt);color:var(--red);border:1px solid var(--red-bd)}
+.badge.purple{background:var(--purple-lt);color:var(--purple);border:1px solid var(--purple-bd)}
+.badge.teal{background:var(--teal-lt);color:var(--teal);border:1px solid var(--teal-bd)}
+.badge.orange{background:var(--orange-lt);color:var(--orange);border:1px solid var(--orange-bd)}
+.badge.gray{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+/* Progress */
+.pbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin:4px 0}
+.pbar-fill{height:100%;border-radius:3px;transition:width .4s}
+.pf-blue{background:var(--blue)}.pf-green{background:var(--green)}.pf-amber{background:var(--amber)}.pf-red{background:var(--red)}
+/* Table */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:7px 10px;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.05em;border-bottom:1px solid var(--border);background:var(--surface2);text-transform:uppercase;white-space:nowrap;position:sticky;top:0}
+td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfc}
+.mono{font-family:var(--mono);font-size:11.5px}
+/* Forms */
+.fg{display:flex;flex-direction:column;gap:4px}
+.flabel{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{background:#fff;border:1px solid var(--border2);border-radius:6px;padding:7px 10px;color:var(--text);font-family:var(--sans);font-size:12.5px;width:100%;transition:border-color .12s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+textarea{resize:vertical;min-height:60px}
+select option{background:#fff}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.form-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.form-row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.form-grid{display:grid;gap:11px}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:6px;font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .12s;font-family:var(--sans)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-primary:hover{background:#1d4ed8}
+.btn-ghost{background:#fff;color:var(--text);border-color:var(--border2)}.btn-ghost:hover{background:var(--surface2)}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green)}.btn-green:hover{background:#047857}
+.btn-danger{background:var(--red-lt);color:var(--red);border-color:var(--red-bd)}.btn-danger:hover{background:#fee2e2}
+.btn-amber{background:var(--amber-lt);color:var(--amber);border-color:var(--amber-bd)}.btn-amber:hover{background:#fef3c7}
+.btn-purple{background:var(--purple-lt);color:var(--purple);border-color:var(--purple-bd)}.btn-purple:hover{background:#ede9fe}
+.btn-sm{padding:4px 10px;font-size:11.5px}
+.btn-icon{width:26px;height:26px;padding:0;justify-content:center;border-radius:5px}
+/* Sections */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-title{font-size:15px;font-weight:600}
+.sec-sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+/* Tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:8px 14px;font-size:12.5px;font-weight:500;border:none;background:none;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:var(--sans);transition:all .12s}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-btn:hover{color:var(--text)}
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:10px;padding:22px;width:660px;max-width:96vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+/* Checklist */
+.cl-item{display:flex;align-items:center;gap:9px;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;margin-bottom:5px}
+.cl-box{width:16px;height:16px;border-radius:4px;cursor:pointer;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .12s}
+.cl-box.done{background:var(--green);border-color:var(--green)}
+/* Import zone */
+.drop-zone{border:2px dashed var(--border2);border-radius:8px;padding:28px;text-align:center;cursor:pointer;transition:all .15s;position:relative}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--blue);background:var(--blue-lt)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+/* Phase stepper */
+.stepper{display:flex;margin-bottom:16px}
+.step{flex:1;padding:8px 6px;text-align:center;font-size:11px;font-weight:500;background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+.step:first-child{border-radius:6px 0 0 6px}
+.step:last-child{border-radius:0 6px 6px 0}
+.step.active{background:var(--blue-lt);color:var(--blue);border-color:var(--blue-bd);font-weight:600}
+.step.done{background:var(--green-lt);color:var(--green);border-color:var(--green-bd)}
+.step-num{display:block;font-family:var(--mono);font-size:9.5px;opacity:.6;margin-bottom:1px}
+/* Timeline */
+.tl-item{display:flex;gap:12px;padding:6px 0;position:relative}
+.tl-item:not(:last-child):before{content:'';position:absolute;left:7px;top:24px;width:1px;height:calc(100% - 8px);background:var(--border)}
+.tl-dot{width:15px;height:15px;border-radius:50%;flex-shrink:0;margin-top:2px;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;position:relative;z-index:1;cursor:pointer;background:#fff}
+.tl-dot.done{background:var(--green);border-color:var(--green)}
+.tl-dot.late{background:var(--red);border-color:var(--red)}
+.tl-dot.soon{background:var(--amber);border-color:var(--amber)}
+/* Notes */
+.note-item{background:var(--amber-lt);border:1px solid var(--amber-bd);border-radius:6px;padding:10px 12px;margin-bottom:8px;font-size:12.5px}
+.note-tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;margin-right:6px;text-transform:uppercase;letter-spacing:.05em}
+/* Alert */
+.alert{padding:9px 12px;border-radius:6px;margin-bottom:7px;display:flex;gap:9px;align-items:flex-start;font-size:12.5px}
+.alert.red{background:var(--red-lt);border:1px solid var(--red-bd);color:var(--red)}
+.alert.amber{background:var(--amber-lt);border:1px solid var(--amber-bd);color:var(--amber)}
+.alert.blue{background:var(--blue-lt);border:1px solid var(--blue-bd);color:var(--blue)}
+.alert-body{color:var(--text)}
+.alert-sub{font-size:11px;color:var(--muted);margin-top:1px}
+/* Project card */
+.proj-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .12s}
+.proj-card:hover{border-color:var(--blue)}
+/* Divider */
+hr.div{border:none;border-top:1px solid var(--border);margin:14px 0}
+/* Empty */
+.empty{text-align:center;padding:32px 20px;color:var(--muted)}
+.empty-ico{font-size:26px;margin-bottom:8px;opacity:.4}
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+/* Upload preview */
+.upload-preview{background:var(--blue-lt);border:1px solid var(--blue-bd);border-radius:6px;padding:10px 12px;font-size:12px;margin-top:8px}
+/* Phase tags */
+.phase-tag{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em}
+.pt-0{background:#f1f5f9;color:#475569}
+.pt-1{background:var(--blue-lt);color:var(--blue)}
+.pt-2{background:var(--amber-lt);color:var(--amber)}
+.pt-3{background:var(--green-lt);color:var(--green)}
+/* Job table highlight */
+.tr-issue td{background:#fff5f5!important}
+/* Cost section */
+.cost-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.cost-row:last-child{border-bottom:none}
+/* Responsive note */
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:900px){.shell{flex-direction:column}.sidebar{width:100%;height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── SIDEBAR ── -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logomark">CT</div>
+    <div><div class="sb-logotext">Cert Tracker</div><div class="sb-logosub">认证项目管理 Pro</div></div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-sec-label">概览</div>
+    <button class="nav-btn active" onclick="nav('dash')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+      仪表盘
+      <span class="nbadge red" id="nb-urgent" style="display:none">0</span>
+    </button>
+  </div>
+  <div class="sb-section">
+    <div class="sb-sec-label">新项目</div>
+    <button class="nav-btn" onclick="nav('pre-cert')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      认证前 (PCB/PCP)
+    </button>
+    <button class="nav-btn" onclick="nav('in-cert')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      认证中
+      <span class="nbadge amber" id="nb-cert" style="display:none">0</span>
+    </button>
+    <button class="nav-btn" onclick="nav('cert-docs')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h7l3 3v9H3V2z"/><path d="M10 2v3h3" fill="none" stroke="currentColor" stroke-width="1"/><path d="M5 7h6M5 9h6M5 11h4" stroke="currentColor" stroke-width="1" fill="none"/></svg>
+      认证资料准备
+    </button>
+    <button class="nav-btn" onclick="nav('post-cert')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.5 3 3.5.5-2.5 2.5.5 3.5L8 9l-3 1.5.5-3.5L3 4.5 6.5 4z"/></svg>
+      认证后 (OADDB/EUDOC)
+    </button>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-sec-label">工具</div>
+    <button class="nav-btn" onclick="nav('jobs')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="3" width="12" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 7h6M5 9h4" stroke="currentColor" stroke-width="1" fill="none"/></svg>
+      Job 跟踪表
+    </button>
+    <button class="nav-btn" onclick="nav('worklog')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v2H2zM2 6h12v2H2zM2 10h8v2H2z" fill="currentColor" opacity=".15"/><path d="M1 1h14v14H1V1zm3 3h8M4 8h8M4 11h5" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="12" cy="12" r="3" fill="var(--blue)" stroke="none"/><path d="M11 12l.8.8L13.2 11" stroke="#fff" stroke-width="1.2" fill="none"/></svg>
+      工作日志
+    </button>
+    <button class="nav-btn" onclick="nav('import')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2v8M5 7l3 3 3-3M3 12h10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      导入文件
+    </button>
+    <button class="nav-btn" onclick="nav('export')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11V3M5 6l3-3 3 3M3 12h10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      导出 Excel
+    </button>
+  </div>
+  <div class="sb-bottom">
+    <button class="nav-btn" onclick="nav('alerts')">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5 5 0 00-5 5v3L1 11h14l-2-2V6a5 5 0 00-5-5zm0 13a2 2 0 01-2-2h4a2 2 0 01-2 2z"/></svg>
+      提醒中心
+      <span class="nbadge red" id="nb-alerts" style="display:none">0</span>
+    </button>
+    <div style="border-top:1px solid var(--border);margin:8px 0 4px"></div>
+    <button class="nav-btn" onclick="exportBackup()" title="导出 Excel 备份文件（7个Sheet），防止数据丢失">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M8 11V3M5 8l3 3 3-3M3 14h10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      <span style="color:var(--green)">导出备份 (.xlsx)</span>
+    </button>
+    <button class="nav-btn" onclick="importBackup()" title="从 JSON 备份文件恢复数据">
+      <svg class="nav-ico" viewBox="0 0 16 16" fill="currentColor"><path d="M8 5v8M5 10l3-3 3 3M3 2h10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      <span style="color:var(--blue)">导入备份</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div class="main">
+  <div class="topbar">
+    <span class="tb-title" id="tb-title">仪表盘</span>
+    <span class="tb-sub" id="tb-sub"></span>
+    <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+      <select id="gp-filter" style="width:200px;font-size:12px" onchange="onGPChange()">
+        <option value="">全部项目</option>
+      </select>
+      <span style="font-size:11px;color:var(--muted);font-family:var(--mono)" id="today-lbl"></span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dash">
+      <div class="g4" style="margin-bottom:16px">
+        <div class="stat"><div class="stat-lbl">进行中项目</div><div class="stat-val blue" id="d-active">0</div><div class="stat-sub">个活跃</div></div>
+        <div class="stat"><div class="stat-lbl">本周截止</div><div class="stat-val amber" id="d-week">0</div><div class="stat-sub">里程碑/任务</div></div>
+        <div class="stat"><div class="stat-lbl">今日日志</div><div class="stat-val red" id="d-issues">0</div><div class="stat-sub">条记录</div></div>
+        <div class="stat"><div class="stat-lbl">EUDOC 待发</div><div class="stat-val purple" id="d-eudoc">0</div><div class="stat-sub">待处理</div></div>
+      </div>
+      <div class="g2">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px">近期提醒</div>
+          <div id="dash-alerts"></div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px">项目进度</div>
+          <div id="dash-prog"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRE-CERT -->
+    <div class="view" id="view-pre-cert">
+      <div class="sec-hd">
+        <div><div class="sec-title">认证前 — PCB / PCP</div><div class="sec-sub">产品信息、负责人、项目进度、Open Points</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="pc-pre-select" style="width:220px;font-size:12px" onchange="renderPreCert()"><option value="">全部项目</option></select>
+          <button class="btn btn-ghost btn-sm" onclick="nav('import')">📎 导入文件</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-new-proj','new')">+ 新建项目</button>
+        </div>
+      </div>
+      <div id="pre-cert-list"></div>
+    </div>
+
+    <!-- IN-CERT -->
+    <div class="view" id="view-in-cert">
+      <div class="sec-hd">
+        <div><div class="sec-title">认证中</div><div class="sec-sub">项目进度 · 费用 · PO号 · 发票 · Job 跟踪</div></div>
+        <div style="display:flex;gap:8px">
+          <select id="ic-select" style="width:200px;font-size:12px" onchange="renderInCert()"><option value="">选择项目...</option></select>
+        </div>
+      </div>
+      <div id="in-cert-content"><div class="empty"><div class="empty-ico">🧪</div><div>请选择项目</div></div></div>
+    </div>
+
+    <!-- CERT DOCS -->
+    <div class="view" id="view-cert-docs">
+      <div class="sec-hd">
+        <div><div class="sec-title">认证资料准备</div><div class="sec-sub">铭牌/说明书 · BOM · SCF · 元器件证书等</div></div>
+        <div style="display:flex;gap:8px">
+          <select id="cd-select" style="width:200px;font-size:12px" onchange="renderCertDocs()"><option value="">选择项目...</option></select>
+        </div>
+      </div>
+      <div id="cert-docs-content"><div class="empty"><div class="empty-ico">📄</div><div>请选择项目</div></div></div>
+    </div>
+
+    <!-- POST CERT -->
+    <div class="view" id="view-post-cert">
+      <div class="sec-hd">
+        <div><div class="sec-title">认证后 — OADDB & EUDOC 放行</div><div class="sec-sub">资料上传状态 · 工作包登记</div></div>
+        <div style="display:flex;gap:8px">
+          <select id="pc-select" style="width:200px;font-size:12px" onchange="renderPostCert()"><option value="">选择项目...</option></select>
+          <button class="btn btn-primary btn-sm" onclick="openPostCertModal()">+ 登记记录</button>
+        </div>
+      </div>
+      <div id="post-cert-content"><div class="empty"><div class="empty-ico">🏆</div><div>请选择项目</div></div></div>
+    </div>
+
+    <!-- JOBS -->
+    <div class="view" id="view-jobs">
+      <div class="sec-hd">
+        <div><div class="sec-title">Job 跟踪表</div><div class="sec-sub">认证测试委托 — 对应 Excel 表格</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="job-proj-filter" style="width:160px;font-size:12px" onchange="renderJobs()"><option value="">全部项目</option></select>
+          <select id="job-status-filter" style="width:110px;font-size:12px" onchange="renderJobs()">
+            <option value="">全部状态</option>
+            <option value="pending">待处理</option>
+            <option value="inprog">进行中</option>
+            <option value="review">审查中</option>
+            <option value="done">已完成</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="nav('import');switchImportTab('job')">📎 导入清单</button>
+          <button class="btn btn-primary btn-sm" onclick="openJobModal()">+ 新增 Job</button>
+        </div>
+      </div>
+      <div id="jobs-stats" style="margin-bottom:10px"></div>
+      <div class="card"><div class="tw">
+        <table><thead><tr>
+          <th>Job No.</th><th>Quotation</th><th>PO/Job</th><th>产品</th><th>型号</th>
+          <th>Services</th><th>AM</th><th>PE/PM</th><th>CSR</th><th>费用</th><th>状态</th><th>备注</th><th>操作</th>
+        </tr></thead>
+        <tbody id="jobs-tbody"></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- WORKLOG -->
+    <div class="view" id="view-worklog">
+      <div class="sec-hd">
+        <div><div class="sec-title">工作日志</div><div class="sec-sub">日常工作记录 · 知识点 · 可编辑 · 可删除</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="wl-search" type="text" placeholder="🔍 搜索日志..." style="width:180px;font-size:12px;padding:6px 10px" oninput="renderWorklog()">
+          <select id="wl-cat-filter" style="width:120px;font-size:12px" onchange="renderWorklog()">
+            <option value="">全部分类</option>
+            <option value="work">📋 工作</option>
+            <option value="knowledge">💡 知识点</option>
+            <option value="meeting">🗣 会议</option>
+            <option value="issue">⚠️ 问题</option>
+            <option value="other">📌 其他</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openWorklogModal()">+ 新增记录</button>
+        </div>
+      </div>
+      <!-- 快速输入栏 -->
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="flex:1">
+            <input id="wl-quick-title" type="text" placeholder="快速记录一条日志，输入标题..." style="font-size:13px;margin-bottom:8px" onkeydown="if(event.key==='Enter')quickAddWorklog()">
+            <textarea id="wl-quick-content" placeholder="内容/知识点（可选）..." style="min-height:56px;font-size:12.5px;resize:none"></textarea>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;min-width:120px">
+            <select id="wl-quick-cat" style="font-size:12px">
+              <option value="work">📋 工作</option>
+              <option value="knowledge">💡 知识点</option>
+              <option value="meeting">🗣 会议</option>
+              <option value="issue">⚠️ 问题</option>
+              <option value="other">📌 其他</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="quickAddWorklog()" style="width:100%">快速添加</button>
+          </div>
+        </div>
+      </div>
+      <div id="worklog-list"></div>
+    </div>
+
+    <!-- IMPORT -->
+    <div class="view" id="view-import">
+      <div class="sec-hd"><div><div class="sec-title">导入文件</div><div class="sec-sub">新项目导入 PCB/PCP 文件；Job 跟踪表导入项目清单 Excel</div></div></div>
+
+      <!-- Import tabs -->
+      <div class="tabs" id="import-tabs">
+        <button class="tab-btn active" onclick="switchImportTab('project')">📋 新项目 — PCB/PCP 导入</button>
+        <button class="tab-btn" onclick="switchImportTab('job')">📊 Job 跟踪表 — 项目清单导入</button>
+      </div>
+
+      <!-- ── Tab: 新项目 PCB/PCP ── -->
+      <div id="import-tab-project">
+        <div class="card" style="margin-bottom:12px;border-left:3px solid var(--blue)">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <span style="font-size:15px">📋</span>
+            <div>
+              <div style="font-weight:600;font-size:13px">新项目 — PCB / PCP 文件导入</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">上传 PCB（Product Certification Brief）或 PCP（Product Certification Plan）文档，系统自动识别项目信息</div>
+            </div>
+          </div>
+          <div style="background:var(--blue-lt);border:1px solid var(--blue-bd);border-radius:6px;padding:10px 12px;font-size:12px;margin-bottom:12px">
+            <div style="font-weight:600;margin-bottom:5px;color:var(--blue)">📌 支持的文件格式</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;color:var(--text)">
+              <div>• <b>PCB 文件</b>：.docx / .pdf — 产品认证简要</div>
+              <div>• <b>PCP 文件</b>：.docx / .pdf — 产品认证计划</div>
+              <div>• <b>命名示例</b>：PCB_GFT18V_30295_V1.docx</div>
+              <div>• <b>图片截屏</b>：.png / .jpg — 文件截图</div>
+            </div>
+            <div style="margin-top:6px;color:var(--muted)">系统将自动从文件名和内容提取：Project ID、产品型号、版本号，并预填新建项目表单。</div>
+          </div>
+          <div class="drop-zone" id="drop-zone-proj" ondragover="onDragOverProj(event)" ondrop="onDropProj(event)" ondragleave="onDragLeaveProj(event)">
+            <input type="file" id="file-input-proj" multiple accept=".docx,.pdf,.pptx,.png,.jpg,.jpeg" onchange="onFileSelectProj(event)">
+            <div style="pointer-events:none">
+              <div style="font-size:32px;margin-bottom:8px">📂</div>
+              <div style="font-size:13px;font-weight:500">拖拽 PCB / PCP 文件到这里，或点击选择</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:4px">.docx · .pdf · 图片截屏</div>
+            </div>
+          </div>
+          <div id="import-preview-proj"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div style="font-weight:600;font-size:13px;margin-bottom:10px">📝 粘贴 PCB/PCP 文字内容</div>
+          <textarea id="paste-text-proj" style="min-height:90px" placeholder="将 PCB 或 PCP 中的内容粘贴到这里...&#10;&#10;可识别字段（从文档复制）：&#10;• Project ID / 项目编号&#10;• Product Name / 产品名称&#10;• APM / PjM / Engineering&#10;• PCB Date / PCP Date&#10;• Countries / Markets&#10;• Applicant / Manufacturer / Factory"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn btn-primary btn-sm" onclick="doProjPasteImport()">🔍 识别并预填项目信息</button>
+          </div>
+          <div id="paste-result-proj" style="margin-top:8px;font-size:12px;color:var(--green)"></div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:600;font-size:13px;margin-bottom:10px">🤖 已识别信息预览</div>
+          <div id="parsed-preview-proj"><div style="font-size:12px;color:var(--muted)">上传或粘贴 PCB/PCP 文件后，自动识别的项目信息会显示在这里...</div></div>
+        </div>
+      </div>
+
+      <!-- ── Tab: Job 跟踪表导入 ── -->
+      <div id="import-tab-job" style="display:none">
+        <div class="card" style="margin-bottom:12px;border-left:3px solid var(--green)">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <span style="font-size:15px">📊</span>
+            <div>
+              <div style="font-weight:600;font-size:13px">Job 跟踪表 — 项目清单 Excel 导入</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">上传项目清单 Excel 文件，系统自动读取 Job 记录并批量导入</div>
+            </div>
+          </div>
+          <div style="background:var(--green-lt);border:1px solid var(--green-bd);border-radius:6px;padding:10px 12px;font-size:12px;margin-bottom:12px">
+            <div style="font-weight:600;margin-bottom:6px;color:var(--green)">📌 Excel 文件格式要求</div>
+            <div style="margin-bottom:6px">表头行（第一行）须包含以下字段（顺序可不同，按列名自动匹配）：</div>
+            <div style="background:#fff;border:1px solid var(--green-bd);border-radius:4px;padding:8px;font-family:var(--mono);font-size:11px;overflow-x:auto;white-space:nowrap">
+              Job No. | Quotation | PO/Job | Applicant | Contact | Product | Type/Model | Services | AM | PE/PM | CSR | Cost | Status | Remark
+            </div>
+            <div style="margin-top:6px;color:var(--muted)">
+              • <b>Job No.</b>：7位数字，如 6263123<br>
+              • <b>Services</b>：测试服务类型，如 CB 62841 / EMC / SCF<br>
+              • <b>Status</b>：pending / inprog / review / done<br>
+              • <b>Remark</b>：备注字段（问题/进度说明）<br>
+              • 也支持直接从 Excel 复制内容粘贴（Tab 分隔）
+            </div>
+          </div>
+          <div class="drop-zone" id="drop-zone-job" ondragover="onDragOverJob(event)" ondrop="onDropJob(event)" ondragleave="onDragLeaveJob(event)">
+            <input type="file" id="file-input-job" accept=".xlsx,.xls,.csv" onchange="onFileSelectJob(event)">
+            <div style="pointer-events:none">
+              <div style="font-size:32px;margin-bottom:8px">📊</div>
+              <div style="font-size:13px;font-weight:500">拖拽项目清单 Excel 到这里，或点击选择</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:4px">.xlsx · .xls · .csv</div>
+            </div>
+          </div>
+          <div id="import-preview-job"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div style="font-weight:600;font-size:13px;margin-bottom:8px">📋 粘贴 Excel 内容（Tab 分隔）</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">在 Excel 中选中数据行（含表头），Ctrl+C 复制后粘贴到下方</div>
+          <textarea id="paste-text-job" style="min-height:110px" placeholder="将 Excel 中选中的 Job 数据粘贴到这里（Tab 分隔）...&#10;&#10;示例格式（Tab分隔）：&#10;Job No.	Quotation	PO/Job	Applicant	Contact	Product	Type/Model	Services	AM	PE/PM	CSR	Cost	Status	Remark&#10;6263123	7610247-1	9200550396	Bosch Power Tools...	NI Chenxia	Random orbit sander	GEX150-5	CB 62841	Xiaoming	Yong Liu	MLI	25000	inprog	样品已送达，等待测试"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+            <select id="paste-proj-job" style="flex:1"><option value="">关联到项目（可选）...</option></select>
+            <button class="btn btn-green btn-sm" onclick="doJobPasteImport()">📥 导入 Job 记录</button>
+          </div>
+          <div id="paste-result-job" style="margin-top:8px;font-size:12px;color:var(--green)"></div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:600;font-size:13px;margin-bottom:10px">🤖 已识别 Job 记录预览</div>
+          <div id="parsed-preview-job"><div style="font-size:12px;color:var(--muted)">上传或粘贴 Excel 后，识别到的 Job 记录会显示在这里供确认后导入...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    <div class="view" id="view-export">
+      <div class="sec-hd"><div><div class="sec-title">导出 Excel</div><div class="sec-sub">选择内容导出为真正的 .xlsx 文件（多 Sheet）</div></div></div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">选择导出内容</div>
+        <div class="form-grid" style="gap:10px">
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="exp-overview" checked style="width:auto"><label for="exp-overview" style="font-size:13px">项目总览（所有项目状态清单）</label></div>
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="exp-milestones" checked style="width:auto"><label for="exp-milestones" style="font-size:13px">里程碑 / 进度表</label></div>
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="exp-jobs" checked style="width:auto"><label for="exp-jobs" style="font-size:13px">Job 跟踪表（含费用）</label></div>
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="exp-docs" checked style="width:auto"><label for="exp-docs" style="font-size:13px">认证资料清单</label></div>
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="exp-worklog" style="width:auto"><label for="exp-worklog" style="font-size:13px">工作日志</label></div>
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="exp-costs" checked style="width:auto"><label for="exp-costs" style="font-size:13px">费用汇总</label></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+          <select id="exp-proj" style="flex:1"><option value="">全部项目</option></select>
+          <button class="btn btn-green" onclick="exportExcel()">⬇ 导出 Excel (.xlsx)</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportBackup()">完整备份 (.xlsx)</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-title" style="margin-bottom:10px">导出预览</div>
+        <div id="export-preview" style="font-size:12px;color:var(--muted)">点击「导出」后在这里预览...</div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="view" id="view-alerts">
+      <div class="sec-hd"><div><div class="sec-title">提醒中心</div></div></div>
+      <div class="g2">
+        <div><div style="font-size:12.5px;font-weight:600;color:var(--red);margin-bottom:8px">🔴 紧急 / 逾期</div><div id="al-urgent"></div></div>
+        <div><div style="font-size:12.5px;font-weight:600;color:var(--amber);margin-bottom:8px">🟡 本周到期（7天）</div><div id="al-week"></div></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ───── MODALS ───── -->
+
+<!-- New/Edit Project Modal -->
+<div class="overlay" id="modal-new-proj">
+<div class="modal">
+  <div class="modal-title" id="modal-proj-title">新建项目</div>
+  <div class="tabs" id="proj-tabs">
+    <button class="tab-btn active" onclick="switchProjTab('basic')">基础信息</button>
+    <button class="tab-btn" onclick="switchProjTab('schedule')">进度里程碑</button>
+    <button class="tab-btn" onclick="switchProjTab('scope')">执行范围</button>
+  </div>
+  <!-- Basic -->
+  <div id="pt-basic">
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="fg"><label class="flabel">Project ID</label><input id="pf-pid" placeholder="30295"/></div>
+        <div class="fg"><label class="flabel">产品名称 *</label><input id="pf-name" placeholder="Fish Tape GFT18V-30"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label class="flabel">APM</label><input id="pf-apm" placeholder="Ni Chenxia (PT-GT/ETS3-Hz)"/></div>
+        <div class="fg"><label class="flabel">PO/PjM</label><input id="pf-pjm" placeholder="Qian Weiguo / Zhang Austin"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label class="flabel">Engineering</label><input id="pf-eng" placeholder="Jin Sen / Liu Jiawei"/></div>
+        <div class="fg"><label class="flabel">Business Team</label><input id="pf-team" placeholder="PT-GT/PHX1"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label class="flabel">PCB 日期</label><input type="date" id="pf-pcb"/></div>
+        <div class="fg"><label class="flabel">PCP 日期</label><input type="date" id="pf-pcp"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label class="flabel">项目类型</label>
+          <select id="pf-type">
+            <option value="new">New Product (新项目)</option>
+            <option value="update">Update Project (更新项目)</option>
+            <option value="buyout">Buyout project</option>
+          </select>
+        </div>
+        <div class="fg"><label class="flabel">当前阶段</label>
+          <select id="pf-phase">
+            <option value="0">认证前</option>
+            <option value="1">认证中</option>
+            <option value="2">认证完成</option>
+            <option value="3">已关闭</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="flabel">Applicant</label><input id="pf-applicant" value="Bosch Power Tools (China) Co., Ltd."/></div>
+      <div class="fg"><label class="flabel">Manufacturer</label><input id="pf-mfr" value="Robert Bosch Power Tools GmbH"/></div>
+      <div class="fg"><label class="flabel">Factory</label><input id="pf-factory" placeholder="Zhejiang Burley Tools Co.,LTD."/></div>
+      <div class="fg"><label class="flabel">目标市场/国家</label><input id="pf-countries" placeholder="EU, CN, US..."/></div>
+      <div class="fg"><label class="flabel">备注</label><textarea id="pf-note" rows="2"></textarea></div>
+    </div>
+  </div>
+  <!-- Schedule -->
+  <div id="pt-schedule" style="display:none">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">添加里程碑节点（Initial Approval + Country Execution）</div>
+    <div id="ms-rows"></div>
+    <button class="btn btn-ghost btn-sm" onclick="addMsRow()">+ 添加里程碑</button>
+  </div>
+  <!-- Scope -->
+  <div id="pt-scope" style="display:none">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">执行版本和认证要求</div>
+    <div id="scope-rows"></div>
+    <button class="btn btn-ghost btn-sm" onclick="addScopeRow()">+ 添加执行版本</button>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModal('modal-new-proj')">取消</button>
+    <button class="btn btn-primary" onclick="saveProject()">保存</button>
+  </div>
+</div>
+</div>
+
+<!-- In-Cert Update Modal -->
+<div class="overlay" id="modal-update">
+<div class="modal">
+  <div class="modal-title">添加认证进度更新</div>
+  <div class="form-grid">
+    <div class="form-row">
+      <div class="fg"><label class="flabel">更新日期</label><input type="date" id="upd-date"/></div>
+      <div class="fg"><label class="flabel">更新类型</label>
+        <select id="upd-type">
+          <option value="progress">进度更新</option>
+          <option value="cost">费用/PO更新</option>
+          <option value="issue">问题/变更</option>
+          <option value="file">文件更新</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">更新内容 *</label><textarea id="upd-content" rows="3" placeholder="描述本次更新内容..."></textarea></div>
+    <div class="form-row">
+      <div class="fg"><label class="flabel">PO 号</label><input id="upd-po" placeholder="9200550396"/></div>
+      <div class="fg"><label class="flabel">发票号</label><input id="upd-invoice" placeholder="INV-2026-001"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="flabel">费用金额 (RMB)</label><input id="upd-cost" placeholder="0.00" type="number"/></div>
+      <div class="fg"><label class="flabel">费用状态</label>
+        <select id="upd-cost-status">
+          <option value="">—</option>
+          <option value="quoted">已报价</option>
+          <option value="po-issued">PO 已开</option>
+          <option value="invoiced">已开票</option>
+          <option value="paid">已付款</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">附件说明（截屏/文件描述）</label><input id="upd-attach" placeholder="Excel 截屏、邮件附件等描述"/></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModal('modal-update')">取消</button>
+    <button class="btn btn-primary" onclick="saveUpdate()">保存</button>
+  </div>
+</div>
+</div>
+
+<!-- Job Modal -->
+<div class="overlay" id="modal-job">
+<div class="modal">
+  <div class="modal-title" id="modal-job-title">新增 Job 记录</div>
+  <input type="hidden" id="jf-id" value="">
+  <div class="form-grid">
+    <div class="form-row3">
+      <div class="fg"><label class="flabel">Job No.</label><input id="jf-job" placeholder="6263123"/></div>
+      <div class="fg"><label class="flabel">Quotation</label><input id="jf-quote" placeholder="7610247-1"/></div>
+      <div class="fg"><label class="flabel">PO/Job Remark</label><input id="jf-po" placeholder="9200550396"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="flabel">Applicant</label><input id="jf-app" value="Bosch Power Tools (China) Co. Ltd."/></div>
+      <div class="fg"><label class="flabel">Contact Person</label><input id="jf-contact" placeholder="NI Chenxia (PT-BE/ETS3-Hz)"/></div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="flabel">Product</label><input id="jf-product" placeholder="Random orbit sander"/></div>
+      <div class="fg"><label class="flabel">Type/Model</label><input id="jf-model" placeholder="GEX150-5 / GEX150-3"/></div>
+    </div>
+    <div class="form-row3">
+      <div class="fg"><label class="flabel">Services</label><input id="jf-service" placeholder="CB 62841 / EMC / SCF..."/></div>
+      <div class="fg"><label class="flabel">AM</label><input id="jf-am" value="Xiaoming"/></div>
+      <div class="fg"><label class="flabel">PE/PM</label><input id="jf-pe" placeholder="Yong Liu"/></div>
+    </div>
+    <div class="form-row3">
+      <div class="fg"><label class="flabel">CSR</label><input id="jf-csr" value="MLI"/></div>
+      <div class="fg"><label class="flabel">费用 (RMB)</label><input id="jf-cost" type="number" placeholder="0"/></div>
+      <div class="fg"><label class="flabel">状态</label>
+        <select id="jf-status">
+          <option value="pending">待处理</option>
+          <option value="inprog">进行中</option>
+          <option value="review">审查中</option>
+          <option value="done">已完成</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">关联项目</label><select id="jf-proj"><option value="">不关联</option></select></div>
+    <div class="fg"><label class="flabel">备注（问题/进度说明）</label><textarea id="jf-remark" rows="2" placeholder="记录该 Job 出现的问题、进度说明、注意事项等..."></textarea></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModal('modal-job')">取消</button>
+    <button class="btn btn-primary" onclick="saveJob()">保存</button>
+  </div>
+</div>
+</div>
+
+<!-- Worklog Modal (编辑用) -->
+<div class="overlay" id="modal-worklog">
+<div class="modal" style="width:600px">
+  <div class="modal-title" id="wl-modal-title">新增工作日志</div>
+  <input type="hidden" id="wl-edit-id">
+  <div class="form-grid">
+    <div class="fg"><label class="flabel">标题 *</label><input id="wl-title" placeholder="这条记录的标题..."/></div>
+    <div class="form-row">
+      <div class="fg"><label class="flabel">时间</label><input type="datetime-local" id="wl-time"/></div>
+      <div class="fg"><label class="flabel">分类</label>
+        <select id="wl-cat">
+          <option value="work">📋 工作</option>
+          <option value="knowledge">💡 知识点</option>
+          <option value="meeting">🗣 会议</option>
+          <option value="issue">⚠️ 问题</option>
+          <option value="other">📌 其他</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label class="flabel">内容详情</label><textarea id="wl-content" rows="5" placeholder="详细记录内容、知识点、结论、后续行动..."></textarea></div>
+    <div class="fg"><label class="flabel">关键词标签（逗号分隔）</label><input id="wl-tags" placeholder="例如：IEC 62841, EU DoC, 样品"/></div>
+    <div class="fg"><label class="flabel">关联项目（可选）</label><select id="wl-proj"><option value="">不关联</option></select></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModal('modal-worklog')">取消</button>
+    <button class="btn btn-primary" onclick="saveWorklog()">保存</button>
+  </div>
+</div>
+</div>
+
+<!-- Post-Cert Modal -->
+<div class="overlay" id="modal-post-cert">
+<div class="modal">
+  <div class="modal-title">登记 OADDB / EUDOC 记录</div>
+  <div class="form-grid">
+    <div class="form-row">
+      <div class="fg"><label class="flabel">记录类型</label>
+        <select id="pcf-type">
+          <option value="oaddb">OADDB 资料上传</option>
+          <option value="eudoc-wp">EUDOC 工作包登记</option>
+          <option value="eudoc-release">EUDOC 放行</option>
+        </select>
+      </div>
+      <div class="fg"><label class="flabel">登记日期</label><input type="date" id="pcf-date"/></div>
+    </div>
+    <div class="fg"><label class="flabel">文件/工作包名称 *</label><input id="pcf-name" placeholder="Technical File V1.0 / WP-2026-001"/></div>
+    <div class="form-row">
+      <div class="fg"><label class="flabel">版本</label><input id="pcf-ver" placeholder="V1.0"/></div>
+      <div class="fg"><label class="flabel">状态</label>
+        <select id="pcf-status">
+          <option value="draft">草稿</option>
+          <option value="submitted">已提交</option>
+          <option value="approved">已批准</option>
+          <option value="released">已放行</option>
+          <option value="rejected">已拒绝</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fg"><label class="flabel">负责人</label><input id="pcf-owner" value="PO/PjM"/></div>
+      <div class="fg"><label class="flabel">截止日期</label><input type="date" id="pcf-deadline"/></div>
+    </div>
+    <div class="fg"><label class="flabel">备注</label><textarea id="pcf-note" rows="2"></textarea></div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-ghost" onclick="closeModal('modal-post-cert')">取消</button>
+    <button class="btn btn-primary" onclick="savePostCert()">保存</button>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+// ════════════════════════ DATA ════════════════════════
+let db={projects:[],jobs:[],notes:[],updates:[],postCerts:[],worklog:[],editProjId:null};
+const PHASES=['认证前','认证中','认证完成','已关闭'];
+const PHASE_CLS=['gray','amber','green','gray'];
+let noteTab='open', projModalTab='basic';
+
+function save(){
+  try {
+    const str = JSON.stringify(db);
+    // 检查大小，接近 4MB 时提前警告（localStorage 上限约 5MB）
+    if(str.length > 4*1024*1024) {
+      showToast('⚠️ 数据量接近存储上限（4MB），建议导出备份', 'amber');
+    }
+    localStorage.setItem('ctp_v1', str);
+  } catch(e) {
+    if(e.name === 'QuotaExceededError' || e.code === 22) {
+      showToast('❌ 存储空间已满！数据未能保存，请立即点击「导出备份」保存数据', 'red', 8000);
+    } else {
+      showToast('❌ 数据保存失败：' + e.message, 'red');
+    }
+  }
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem('ctp_v1');
+    if(!raw) return; // 正常情况：第一次使用，没有数据
+    const parsed = JSON.parse(raw);
+    // 验证数据结构完整性
+    if(typeof parsed !== 'object' || parsed === null) throw new Error('数据格式无效');
+    db = parsed;
+    ['projects','jobs','notes','updates','postCerts','worklog'].forEach(k => {
+      if(!db[k] || !Array.isArray(db[k])) db[k] = [];
+    });
+    if(db.editProjId === undefined) db.editProjId = null;
+  } catch(e) {
+    // 数据损坏：安全回退到空数据，不崩溃
+    console.warn('数据读取失败，已重置：', e.message);
+    db = {projects:[],jobs:[],notes:[],updates:[],postCerts:[],worklog:[],editProjId:null};
+    showToast('⚠️ 检测到数据异常已自动修复，如有数据丢失请导入备份文件', 'amber', 6000);
+  }
+}
+
+// ── Toast 提示（替代 alert，不阻塞页面）──
+function showToast(msg, type='blue', duration=3500) {
+  let container = document.getElementById('toast-container');
+  if(!container) {
+    container = document.createElement('div');
+    container.id = 'toast-container';
+    container.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:360px';
+    document.body.appendChild(container);
+  }
+  const colors = {
+    blue:  {bg:'#eff6ff', border:'#bfdbfe', color:'#1d4ed8'},
+    green: {bg:'#ecfdf5', border:'#a7f3d0', color:'#065f46'},
+    amber: {bg:'#fffbeb', border:'#fde68a', color:'#92400e'},
+    red:   {bg:'#fef2f2', border:'#fecaca', color:'#991b1b'},
+  };
+  const c = colors[type] || colors.blue;
+  const toast = document.createElement('div');
+  toast.style.cssText = `background:${c.bg};border:1px solid ${c.border};color:${c.color};padding:10px 14px;border-radius:8px;font-size:13px;line-height:1.5;box-shadow:0 4px 16px rgba(0,0,0,.12);animation:slideIn .2s ease`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity .3s'; setTimeout(()=>toast.remove(), 300); }, duration);
+}
+
+// ── 全局错误捕获：防止任何未处理错误导致白屏/闪退 ──
+window.addEventListener('error', function(e) {
+  console.error('全局错误：', e.error);
+  showToast('⚠️ 发生错误：' + (e.message||'未知错误') + '，请刷新页面重试', 'red', 6000);
+  return true; // 阻止浏览器默认的错误处理
+});
+window.addEventListener('unhandledrejection', function(e) {
+  console.error('未处理的 Promise 错误：', e.reason);
+  showToast('⚠️ 后台操作失败，页面仍可正常使用', 'amber');
+});
+
+// ── 数据备份 / 恢复 ──
+function exportBackup() {
+  try {
+    if(typeof XLSX === 'undefined') { showToast('❌ XLSX 库未加载，请检查网络后刷新', 'red'); return; }
+    const wb = XLSX.utils.book_new();
+
+    // Sheet 1: 项目总览
+    const projRows = [['项目ID','产品名称','项目类型','当前阶段','APM','PjM','Engineering','Business Team','PCB日期','PCP日期','Applicant','Manufacturer','Factory','目标市场','里程碑完成%','备注']];
+    db.projects.forEach(p => {
+      const pct = projPct(p);
+      projRows.push([p.pid||'', p.name||'', p.type||'', PHASES[p.phase||0]||'', p.apm||'', p.pjm||'', p.eng||'', p.team||'', p.pcb||'', p.pcp||'', p.applicant||'', p.mfr||'', p.factory||'', p.countries||'', pct+'%', p.note||'']);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(projRows), '项目总览');
+
+    // Sheet 2: 里程碑
+    const msRows = [['项目ID','产品名称','里程碑名称','计划日期','备注','完成状态']];
+    db.projects.forEach(p => {
+      (p.milestones||[]).forEach(m => {
+        msRows.push([p.pid||p.id, p.name||'', m.name||'', m.date||'', m.remark||'', m.done?'已完成':'未完成']);
+      });
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(msRows), '里程碑进度');
+
+    // Sheet 3: Job 跟踪表
+    const jobRows = [['Job No.','Quotation','PO/Job','Applicant','Contact','Product','Type/Model','Services','AM','PE/PM','CSR','费用(RMB)','状态','备注','关联项目']];
+    const statusLabel = {pending:'待处理', inprog:'进行中', review:'审查中', done:'已完成'};
+    db.jobs.forEach(j => {
+      const proj = db.projects.find(p => p.id === j.projectId);
+      jobRows.push([j.job||'', j.quote||'', j.po||'', j.applicant||'', j.contact||'', j.product||'', j.model||'', j.service||'', j.am||'', j.pe||'', j.csr||'', j.cost||0, statusLabel[j.status]||j.status||'', j.remark||'', proj?proj.name:'']);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(jobRows), 'Job跟踪表');
+
+    // Sheet 4: 认证资料
+    const docRows = [['项目ID','产品名称','资料项目','完成状态','备注']];
+    db.projects.forEach(p => {
+      (p.certDocs||[]).forEach(d => {
+        docRows.push([p.pid||p.id, p.name||'', d.name||'', d.done?'✓ 已完成':'○ 未完成', d.note||'']);
+      });
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(docRows), '认证资料清单');
+
+    // Sheet 5: 认证后记录
+    const postRows = [['项目ID','产品名称','记录类型','文件名称','版本','负责人','登记日期','截止日期','状态','备注']];
+    const typeL = {oaddb:'OADDB', 'eudoc-wp':'EUDOC工作包', 'eudoc-release':'EUDOC放行'};
+    const stL = {draft:'草稿', submitted:'已提交', approved:'已批准', released:'已放行', rejected:'已拒绝'};
+    db.postCerts.forEach(r => {
+      const proj = db.projects.find(p => p.id === r.projectId);
+      postRows.push([proj?proj.pid||proj.id:'', proj?proj.name:'', typeL[r.type]||r.type||'', r.name||'', r.ver||'', r.owner||'', r.date||'', r.deadline||'', stL[r.status]||r.status||'', r.note||'']);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(postRows), '认证后记录');
+
+    // Sheet 6: 费用汇总
+    const costRows = [['项目名称','Job No.','服务','费用(RMB)','PO号','发票','状态']];
+    db.projects.forEach(p => {
+      const pjobs = db.jobs.filter(j => j.projectId === p.id);
+      pjobs.forEach(j => {
+        const upd = (db.updates||[]).filter(u => u.projectId === p.id && u.type === 'cost');
+        costRows.push([p.name||'', j.job||'', j.service||'', j.cost||0, j.po||'', '', statusLabel[j.status]||'']);
+      });
+      (db.updates||[]).filter(u => u.projectId===p.id && u.type==='cost').forEach(u => {
+        costRows.push([p.name||'', '', '费用更新', u.cost||0, u.po||'', u.invoice||'', u.costStatus||'']);
+      });
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(costRows), '费用汇总');
+
+    // Sheet 7: 工作日志
+    const wlRows = [['日期','标题','分类','关联项目','内容','标签']];
+    const catL = {work:'工作', knowledge:'知识点', meeting:'会议', issue:'问题', other:'其他'};
+    (db.worklog||[]).forEach(l => {
+      const proj = db.projects.find(p => p.id === l.projectId);
+      wlRows.push([l.time||'', l.title||'', catL[l.cat]||l.cat||'', proj?proj.name:'', l.content||'', l.tags||'']);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(wlRows), '工作日志');
+
+    const date = new Date().toISOString().split('T')[0];
+    XLSX.writeFile(wb, `CertTracker_备份_${date}.xlsx`);
+    showToast('✅ Excel 备份已导出（7个Sheet），请保存到 OneDrive / 桌面', 'green', 4000);
+  } catch(e) {
+    showToast('❌ 导出失败：' + e.message, 'red');
+  }
+}
+
+function importBackup() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = re => {
+      try {
+        const parsed = JSON.parse(re.target.result);
+        if(typeof parsed !== 'object' || parsed === null) throw new Error('文件格式无效');
+        // 验证基本结构
+        ['projects','jobs','worklog'].forEach(k => { if(!parsed[k]) parsed[k] = []; });
+        if(!confirm(`确认从备份恢复？\n项目：${(parsed.projects||[]).length} 个\nJob：${(parsed.jobs||[]).length} 条\n工作日志：${(parsed.worklog||[]).length} 条\n\n⚠️ 当前数据将被替换`)) return;
+        db = parsed;
+        ['projects','jobs','notes','updates','postCerts','worklog'].forEach(k => { if(!Array.isArray(db[k])) db[k]=[]; });
+        db.editProjId = null;
+        save();
+        syncAll(); updateBadges(); renderDash();
+        showToast('✅ 备份数据恢复成功！', 'green');
+      } catch(err) {
+        showToast('❌ 备份文件损坏或格式不正确：' + err.message, 'red');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  };
+  input.click();
+}
+
+// ════════════════════════ DATE UTILS ════════════════════════
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+function daysTo(ds){if(!ds)return null;const d=new Date(ds);d.setHours(0,0,0,0);return Math.round((d-TODAY)/86400000);}
+function fmt(ds){if(!ds)return '—';try{return new Date(ds).toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});}catch(e){return ds;}}
+function dBadge(ds,done){if(done)return'<span class="badge green">已完成</span>';const d=daysTo(ds);if(d===null)return'';if(d<0)return`<span class="badge red">逾期${Math.abs(d)}天</span>`;if(d===0)return`<span class="badge red">今日</span>`;if(d<=3)return`<span class="badge red">${d}天</span>`;if(d<=7)return`<span class="badge amber">${d}天</span>`;return`<span class="badge gray">${d}天</span>`;}
+function chk(){return'<svg width="8" height="8" viewBox="0 0 8 8"><polyline points="1,4 3,6 7,2" stroke="#fff" stroke-width="1.5" fill="none"/></svg>';}
+
+// ════════════════════════ NAV ════════════════════════
+const VTITLES={dash:'仪表盘','pre-cert':'认证前 — PCB/PCP','in-cert':'认证中','cert-docs':'认证资料准备','post-cert':'认证后 — OADDB & EUDOC',jobs:'Job 跟踪表',worklog:'工作日志',import:'导入文件',export:'导出 Excel',alerts:'提醒中心'};
+function nav(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const v=document.getElementById('view-'+id);if(v)v.classList.add('active');
+  const b=document.querySelector(`[onclick="nav('${id}')"]`);if(b)b.classList.add('active');
+  document.getElementById('tb-title').textContent=VTITLES[id]||id;
+  const gp=document.getElementById('gp-filter').value;
+  syncAll();
+  if(id==='dash')renderDash();
+  if(id==='pre-cert')renderPreCert();
+  if(id==='in-cert'){if(gp)document.getElementById('ic-select').value=gp;renderInCert();}
+  if(id==='cert-docs'){if(gp)document.getElementById('cd-select').value=gp;renderCertDocs();}
+  if(id==='post-cert'){if(gp)document.getElementById('pc-select').value=gp;renderPostCert();}
+  if(id==='jobs')renderJobs();
+  if(id==='worklog')renderWorklog();
+  if(id==='alerts')renderAlerts();
+  if(id==='import'){}
+  if(id==='export'){syncSelect('exp-proj');renderExportPreview();}
+}
+function syncSelect(id){const el=document.getElementById(id);if(!el)return;const cur=el.value;el.innerHTML='<option value="">全部项目</option>';db.projects.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=`#${p.pid||p.id} ${p.name}`;el.appendChild(o);});if(cur)el.value=cur;}
+function syncAll(){['ic-select','cd-select','pc-select','pc-pre-select','gp-filter','jf-proj','job-proj-filter','exp-proj','paste-proj-job','wl-proj'].forEach(syncSelect);}
+function onGPChange(){const v=document.getElementById('gp-filter').value;['ic-select','cd-select','pc-select'].forEach(id=>{const el=document.getElementById(id);if(el&&v)el.value=v;});}
+
+// ════════════════════════ PROJECT FORM ════════════════════════
+function openModal(id,mode){
+  if(id==='modal-new-proj'&&mode==='new'){db.editProjId=null;document.getElementById('modal-proj-title').textContent='新建项目';clearProjForm();}
+  document.getElementById(id).classList.add('open');
+}
+function clearProjForm(){['pf-pid','pf-name','pf-apm','pf-pjm','pf-eng','pf-team','pf-countries','pf-note','pf-pcb','pf-pcp'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('pf-phase').value='0';document.getElementById('pf-type').value='new';document.getElementById('pf-applicant').value='Bosch Power Tools (China) Co., Ltd.';document.getElementById('pf-mfr').value='Robert Bosch Power Tools GmbH';document.getElementById('ms-rows').innerHTML='';addMsRow();document.getElementById('scope-rows').innerHTML='';addScopeRow();}
+function switchProjTab(t){projModalTab=t;['basic','schedule','scope'].forEach(x=>{document.getElementById('pt-'+x).style.display=x===t?'block':'none';});document.querySelectorAll('#proj-tabs .tab-btn').forEach((b,i)=>{b.classList.toggle('active',['basic','schedule','scope'][i]===t);});}
+function addMsRow(n='',d='',r='',type='initial'){const w=document.getElementById('ms-rows');const row=document.createElement('div');row.className='ms-row';row.style.cssText='display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:7px;margin-bottom:6px;align-items:center';row.innerHTML=`<input class="ms-n" placeholder="里程碑名称" value="${n}"/><input type="date" class="ms-d" value="${d}"/><input class="ms-r" placeholder="备注/国家" value="${r}"/><button class="btn btn-danger btn-icon btn-sm" onclick="this.closest('.ms-row').remove()">✕</button>`;w.appendChild(row);}
+function addScopeRow(model='',part='',rating='',approval=''){const w=document.getElementById('scope-rows');const row=document.createElement('div');row.className='sc-row';row.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr 2fr auto;gap:7px;margin-bottom:6px;align-items:center';row.innerHTML=`<input class="sc-model" placeholder="Model/Country" value="${model}"/><input class="sc-part" placeholder="Part No." value="${part}"/><input class="sc-rating" placeholder="18V/230V..." value="${rating}"/><input class="sc-approval" placeholder="CB report/CE/EMC..." value="${approval}"/><button class="btn btn-danger btn-icon btn-sm" onclick="this.closest('.sc-row').remove()">✕</button>`;w.appendChild(row);}
+function saveProject(){const name=document.getElementById('pf-name').value.trim();if(!name){alert('请填写产品名称');return;}const ms=[];document.querySelectorAll('.ms-row').forEach(r=>{const n=r.querySelector('.ms-n').value.trim();const d=r.querySelector('.ms-d').value;const rm=r.querySelector('.ms-r').value.trim();if(n)ms.push({name:n,date:d,remark:rm,done:false});});const scope=[];document.querySelectorAll('.sc-row').forEach(r=>{const m=r.querySelector('.sc-model').value.trim();if(m)scope.push({model:m,part:r.querySelector('.sc-part').value.trim(),rating:r.querySelector('.sc-rating').value.trim(),approval:r.querySelector('.sc-approval').value.trim()});});
+const data={pid:document.getElementById('pf-pid').value.trim(),name,apm:document.getElementById('pf-apm').value.trim(),pjm:document.getElementById('pf-pjm').value.trim(),eng:document.getElementById('pf-eng').value.trim(),team:document.getElementById('pf-team').value.trim(),pcb:document.getElementById('pf-pcb').value,pcp:document.getElementById('pf-pcp').value,type:document.getElementById('pf-type').value,phase:parseInt(document.getElementById('pf-phase').value),applicant:document.getElementById('pf-applicant').value.trim(),mfr:document.getElementById('pf-mfr').value.trim(),factory:document.getElementById('pf-factory').value.trim(),countries:document.getElementById('pf-countries').value.trim(),note:document.getElementById('pf-note').value.trim(),milestones:ms,scope,updated:new Date().toISOString()};
+if(db.editProjId){const p=db.projects.find(x=>x.id===db.editProjId);if(p)Object.assign(p,data);db.editProjId=null;}else{db.projects.push({id:Date.now(),...data,certDocs:defaultCertDocs(),created:new Date().toISOString()});}
+save();syncAll();updateBadges();closeModal('modal-new-proj');renderPreCert();}
+function editProj(id){const p=db.projects.find(x=>x.id===id);if(!p)return;db.editProjId=id;document.getElementById('modal-proj-title').textContent='编辑项目';document.getElementById('pf-pid').value=p.pid||'';document.getElementById('pf-name').value=p.name||'';document.getElementById('pf-apm').value=p.apm||'';document.getElementById('pf-pjm').value=p.pjm||'';document.getElementById('pf-eng').value=p.eng||'';document.getElementById('pf-team').value=p.team||'';document.getElementById('pf-pcb').value=p.pcb||'';document.getElementById('pf-pcp').value=p.pcp||'';document.getElementById('pf-type').value=p.type||'new';document.getElementById('pf-phase').value=p.phase||0;document.getElementById('pf-applicant').value=p.applicant||'';document.getElementById('pf-mfr').value=p.mfr||'';document.getElementById('pf-factory').value=p.factory||'';document.getElementById('pf-countries').value=p.countries||'';document.getElementById('pf-note').value=p.note||'';document.getElementById('ms-rows').innerHTML='';(p.milestones||[]).forEach(m=>addMsRow(m.name,m.date,m.remark||''));if(!(p.milestones||[]).length)addMsRow();document.getElementById('scope-rows').innerHTML='';(p.scope||[]).forEach(s=>addScopeRow(s.model,s.part,s.rating,s.approval));if(!(p.scope||[]).length)addScopeRow();document.getElementById('modal-new-proj').classList.add('open');}
+function deleteProj(id){if(!confirm('删除项目？'))return;db.projects=db.projects.filter(x=>x.id!==id);save();syncAll();renderPreCert();}
+function projPct(p){const ms=p.milestones||[];if(!ms.length)return p.phase>=2?100:0;return Math.round(ms.filter(m=>m.done).length/ms.length*100);}
+function toggleMs(pid,mi){const p=db.projects.find(x=>x.id===pid);if(!p)return;p.milestones[mi].done=!p.milestones[mi].done;save();renderInCert();}
+function setPhase(pid,ph){const p=db.projects.find(x=>x.id===pid);if(p){p.phase=ph;save();renderInCert();}}
+
+// ════════════════════════ CERT DOCS ════════════════════════
+function defaultCertDocs(){return[
+  {id:'nameplate',name:'铭牌/说明书 (Manual & Nameplate)',done:false,note:''},
+  {id:'nameplate-ul',name:'铭牌背胶 UL 969 证明',done:false,note:''},
+  {id:'schematic',name:'电路示意图 (Circuit Diagram)',done:false,note:''},
+  {id:'bom',name:'BOM (Bill of Materials)',done:false,note:''},
+  {id:'components',name:'元器件清单及相应证书 (Component List & Certs)',done:false,note:''},
+  {id:'efmea',name:'EFMEA — PCBA 上电子件的开短路',done:false,note:''},
+  {id:'scf',name:'SCF 相关资料 (Safety Critical Functions)',done:false,note:''},
+  {id:'ra',name:'风险评估 Risk Assessment (RA)',done:false,note:''},
+  {id:'ccl',name:'Critical Component List (CCL)',done:false,note:''},
+  {id:'country-list',name:'Country List (国家列表)',done:false,note:''},
+];}
+function toggleCertDoc(pid,docId){const p=db.projects.find(x=>x.id===pid);if(!p||!p.certDocs)return;const d=p.certDocs.find(x=>x.id===docId);if(d)d.done=!d.done;save();renderCertDocs();}
+function saveCertDocNote(pid,docId,val){const p=db.projects.find(x=>x.id===pid);if(!p||!p.certDocs)return;const d=p.certDocs.find(x=>x.id===docId);if(d){d.note=val;save();}}
+function renderCertDocs(){const pid=parseInt(document.getElementById('cd-select').value);const el=document.getElementById('cert-docs-content');if(!pid){el.innerHTML='<div class="empty"><div class="empty-ico">📄</div><div>请选择项目</div></div>';return;}const p=db.projects.find(x=>x.id===pid);if(!p)return;if(!p.certDocs)p.certDocs=defaultCertDocs();const docs=p.certDocs;const done=docs.filter(d=>d.done).length;el.innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div><div style="font-size:14px;font-weight:600">${p.name}</div><div style="font-size:12px;color:var(--muted)">认证资料 ${done}/${docs.length} 已完成</div></div><span class="badge ${done===docs.length?'green':'amber'}">${done===docs.length?'全部完成':'进行中 '+Math.round(done/docs.length*100)+'%'}</span></div><div class="pbar" style="margin-bottom:14px"><div class="pbar-fill ${done===docs.length?'pf-green':'pf-blue'}" style="width:${Math.round(done/docs.length*100)}%"></div></div>${docs.map(d=>`<div class="cl-item" style="flex-wrap:wrap;gap:6px"><div style="display:flex;align-items:center;gap:9px;width:100%"><div class="cl-box ${d.done?'done':''}" onclick="toggleCertDoc(${pid},'${d.id}')">${d.done?chk():''}</div><span style="flex:1;font-size:13px;${d.done?'text-decoration:line-through;color:var(--muted)':''}">${d.name}</span></div><div style="padding-left:25px;width:100%"><input type="text" value="${(d.note||'').replace(/"/g,'&quot;')}" placeholder="备注（问题/状态/说明）..." style="font-size:11.5px;padding:4px 8px;border-color:var(--border);color:var(--muted);background:${d.done?'transparent':'#fff'}" onchange="saveCertDocNote(${pid},'${d.id}',this.value)" onclick="event.stopPropagation()"></div></div>`).join('')}</div>`;}
+
+// ════════════════════════ PRE-CERT LIST ════════════════════════
+function renderPreCert(){const selPid=parseInt(document.getElementById('pc-pre-select')?.value)||null;const el=document.getElementById('pre-cert-list');const list=selPid?db.projects.filter(p=>p.id===selPid):db.projects;if(!list.length){el.innerHTML='<div class="empty"><div class="empty-ico">📋</div><div>还没有项目，点击「新建项目」开始</div></div>';return;}el.innerHTML=list.map(p=>{const pct=projPct(p);const ov=(p.milestones||[]).filter(m=>!m.done&&m.date&&daysTo(m.date)<0).length;const sn=(p.milestones||[]).filter(m=>!m.done&&m.date&&daysTo(m.date)>=0&&daysTo(m.date)<=7).length;return`<div class="proj-card" onclick="editProj(${p.id})"><div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px"><div><div class="mono" style="font-size:10.5px;color:var(--muted)">#${p.pid||p.id} · ${p.type==='new'?'New Product':p.type==='update'?'Update':'Buyout'}</div><div style="font-size:14px;font-weight:600;margin-top:2px">${p.name}</div><div style="font-size:11.5px;color:var(--muted);margin-top:2px">${p.apm?'APM: '+p.apm:''}${p.pjm?' · PjM: '+p.pjm:''}</div></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-left:10px;align-items:flex-start">${ov?`<span class="badge red">逾期${ov}</span>`:''}${sn?`<span class="badge amber">本周${sn}</span>`:''}<span class="phase-tag pt-${p.phase||0}">${PHASES[p.phase||0]}</span><button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteProj(${p.id})">删除</button></div></div><div style="display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-bottom:8px">${p.pcb?'PCB: '+fmt(p.pcb):''}${p.pcp?' · PCP: '+fmt(p.pcp):''}${p.countries?' · '+p.countries:''}</div><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:11.5px;color:var(--muted)">${(p.milestones||[]).filter(m=>m.done).length}/${(p.milestones||[]).length} 里程碑</span><span style="font-size:11.5px;font-family:var(--mono);font-weight:600;color:${pct===100?'var(--green)':pct>60?'var(--blue)':'var(--amber)'}">${pct}%</span></div><div class="pbar"><div class="pbar-fill ${pct===100?'pf-green':pct>60?'pf-blue':'pf-amber'}" style="width:${pct}%"></div></div></div>`;}).join('');}
+
+// ════════════════════════ IN-CERT ════════════════════════
+function renderInCert(){const pid=parseInt(document.getElementById('ic-select').value);const el=document.getElementById('in-cert-content');if(!pid){el.innerHTML='<div class="empty"><div class="empty-ico">🧪</div><div>请选择项目</div></div>';return;}const p=db.projects.find(x=>x.id===pid);if(!p)return;const ph=p.phase||0;const steps=['认证前','认证中','已完成','已关闭'].map((s,i)=>`<div class="step ${i===ph?'active':i<ph?'done':''}"><span class="step-num">${i+1}</span>${s}</div>`).join('');
+const msH=(p.milestones||[]).map((m,i)=>{const d=daysTo(m.date);const cls=m.done?'done':d===null?'':d<0?'late':d<=7?'soon':'';return`<div class="tl-item"><div class="tl-dot ${cls}" onclick="toggleMs(${p.id},${i})">${m.done?chk():''}</div><div style="flex:1"><div style="font-size:13px;font-weight:500;${m.done?'text-decoration:line-through;color:var(--muted)':''}">${m.name}</div><div style="display:flex;gap:8px;align-items:center;margin-top:1px"><span class="mono" style="font-size:11px;color:var(--muted)">${fmt(m.date)}</span>${m.date&&!m.done?dBadge(m.date,false):''}${m.remark?`<span style="font-size:11px;color:var(--muted)">${m.remark}</span>`:''}</div></div></div>`;}).join('');
+const pjobs=db.jobs.filter(j=>j.projectId===pid);const totalCost=pjobs.reduce((s,j)=>s+(parseFloat(j.cost)||0),0);
+const updates=db.updates.filter(u=>u.projectId===pid).sort((a,b)=>new Date(b.date)-new Date(a.date));
+// Build editable info fields
+const infoFields=[
+  {lbl:'APM',key:'apm',val:p.apm||''},
+  {lbl:'PO/PjM',key:'pjm',val:p.pjm||''},
+  {lbl:'Engineering',key:'eng',val:p.eng||''},
+  {lbl:'目标国家',key:'countries',val:p.countries||''},
+  {lbl:'PCB 日期',key:'pcb',val:p.pcb||'',type:'date'},
+  {lbl:'PCP 日期',key:'pcp',val:p.pcp||'',type:'date'},
+  {lbl:'Applicant',key:'applicant',val:p.applicant||''},
+  {lbl:'Factory',key:'factory',val:p.factory||''},
+].map(f=>`<div class="fg"><label class="flabel">${f.lbl}</label><input type="${f.type||'text'}" value="${f.val}" style="font-size:12px;padding:5px 8px" onchange="saveInlineField(${pid},'${f.key}',this.value)"></div>`).join('');
+const noteField=`<div class="fg" style="margin-top:6px"><label class="flabel">项目备注</label><textarea style="font-size:12px;padding:5px 8px;min-height:56px" onchange="saveInlineField(${pid},'note',this.value)">${p.note||''}</textarea></div>`;
+el.innerHTML=`<div class="stepper">${steps}</div><div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn btn-ghost btn-sm" onclick="setPhase(${p.id},${Math.max(0,ph-1)})">← 上一阶段</button><button class="btn btn-primary btn-sm" onclick="setPhase(${p.id},${Math.min(3,ph+1)})">下一阶段 →</button></div>
+<div class="card" style="margin-bottom:12px"><div class="card-hd"><div class="card-title">📝 项目信息（可直接编辑）</div><button class="btn btn-ghost btn-sm" onclick="editProj(${p.id})">完整编辑</button></div><div class="form-row3">${infoFields}</div>${noteField}</div>
+<div class="g2"><div class="card"><div class="card-hd"><div class="card-title">里程碑 / 进度</div><button class="btn btn-ghost btn-sm" onclick="editProj(${p.id});switchProjTab('schedule')">编辑里程碑</button></div>${msH||'<div style="font-size:12px;color:var(--muted)">暂无里程碑</div>'}</div>
+<div class="card"><div class="card-hd"><div class="card-title">费用 & PO 汇总</div><button class="btn btn-primary btn-sm" onclick="openUpdateModal()">+ 更新</button></div>
+<div style="font-size:22px;font-weight:600;font-family:var(--mono);color:var(--blue);margin-bottom:8px">¥${totalCost.toLocaleString()}</div>
+<div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">共 ${pjobs.length} 个 Job</div>
+${pjobs.slice(0,5).map(j=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px"><span>${j.job} · ${j.service}</span><span class="mono">¥${(parseFloat(j.cost)||0).toLocaleString()}</span></div>`).join('')}
+${pjobs.length>5?`<div style="font-size:11px;color:var(--muted);margin-top:4px">...还有 ${pjobs.length-5} 个 Job</div>`:''}
+</div></div>
+<div class="card" style="margin-top:0"><div class="card-hd"><div class="card-title">更新记录</div></div>${updates.length?updates.map(u=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="display:flex;gap:8px;align-items:center;margin-bottom:3px"><span class="mono" style="font-size:11px;color:var(--muted)">${fmt(u.date)}</span><span class="badge ${u.type==='cost'?'blue':u.type==='issue'?'red':u.type==='file'?'purple':'gray'}" style="font-size:10px">${{progress:'进度',cost:'费用',issue:'问题',file:'文件'}[u.type]||u.type}</span>${u.po?`<span class="mono" style="font-size:11px">PO:${u.po}</span>`:''}<button class="btn btn-danger btn-icon btn-sm" style="margin-left:auto" onclick="delUpdate(${u.id})">✕</button></div><div style="font-size:12.5px" contenteditable="true" onblur="saveUpdateContent(${u.id},this.textContent)">${u.content}</div>${u.attach?`<div style="font-size:11px;color:var(--muted);margin-top:2px">📎 ${u.attach}</div>`:''}</div>`).join(''):'<div style="font-size:12px;color:var(--muted)">暂无更新记录</div>'}</div>`;}
+function saveInlineField(pid,key,val){const p=db.projects.find(x=>x.id===pid);if(p){p[key]=val;p.updated=new Date().toISOString();save();showToast('已保存','green',1500);}}
+function saveUpdateContent(uid,text){const u=db.updates.find(x=>x.id===uid);if(u){u.content=text.trim();save();}}
+function delUpdate(uid){if(!confirm('删除此条更新记录？'))return;db.updates=db.updates.filter(x=>x.id!==uid);save();renderInCert();}
+function openUpdateModal(pid){if(pid){}document.getElementById('upd-date').value=new Date().toISOString().split('T')[0];document.getElementById('modal-update').classList.add('open');}
+function saveUpdate(){const pid=parseInt(document.getElementById('ic-select').value);if(!pid){alert('请选择项目');return;}db.updates.push({id:Date.now(),projectId:pid,date:document.getElementById('upd-date').value,type:document.getElementById('upd-type').value,content:document.getElementById('upd-content').value.trim(),po:document.getElementById('upd-po').value.trim(),invoice:document.getElementById('upd-invoice').value.trim(),cost:parseFloat(document.getElementById('upd-cost').value)||0,costStatus:document.getElementById('upd-cost-status').value,attach:document.getElementById('upd-attach').value.trim()});save();closeModal('modal-update');renderInCert();}
+
+// ════════════════════════ POST-CERT ════════════════════════
+function openPostCertModal(editId){const pid=parseInt(document.getElementById('pc-select').value);if(!editId&&!pid){alert('请先选择项目');return;}if(editId){const r=db.postCerts.find(x=>x.id===editId);if(!r)return;document.getElementById('pcf-type').value=r.type||'oaddb';document.getElementById('pcf-date').value=r.date||'';document.getElementById('pcf-name').value=r.name||'';document.getElementById('pcf-ver').value=r.ver||'';document.getElementById('pcf-status').value=r.status||'draft';document.getElementById('pcf-owner').value=r.owner||'';document.getElementById('pcf-deadline').value=r.deadline||'';document.getElementById('pcf-note').value=r.note||'';document.getElementById('modal-post-cert').dataset.editId=editId;}else{document.getElementById('pcf-date').value=new Date().toISOString().split('T')[0];['pcf-name','pcf-ver','pcf-note'].forEach(i=>document.getElementById(i).value='');document.getElementById('pcf-type').value='oaddb';document.getElementById('pcf-status').value='draft';document.getElementById('pcf-owner').value='PO/PjM';document.getElementById('pcf-deadline').value='';delete document.getElementById('modal-post-cert').dataset.editId;}document.getElementById('modal-post-cert').classList.add('open');}
+function savePostCert(){const pid=parseInt(document.getElementById('pc-select').value);const editId=document.getElementById('modal-post-cert').dataset.editId;const data={type:document.getElementById('pcf-type').value,date:document.getElementById('pcf-date').value,name:document.getElementById('pcf-name').value.trim(),ver:document.getElementById('pcf-ver').value.trim(),status:document.getElementById('pcf-status').value,owner:document.getElementById('pcf-owner').value.trim(),deadline:document.getElementById('pcf-deadline').value,note:document.getElementById('pcf-note').value.trim()};if(editId){const r=db.postCerts.find(x=>x.id==editId);if(r)Object.assign(r,data);}else{if(!pid)return;db.postCerts.push({id:Date.now(),projectId:pid,...data});}save();closeModal('modal-post-cert');renderPostCert();updateBadges();}
+function renderPostCert(){const pid=parseInt(document.getElementById('pc-select').value);const el=document.getElementById('post-cert-content');if(!pid){el.innerHTML='<div class="empty"><div class="empty-ico">🏆</div><div>请选择项目</div></div>';return;}const recs=db.postCerts.filter(r=>r.projectId===pid);const stmap={draft:'<span class="badge gray">草稿</span>',submitted:'<span class="badge blue">已提交</span>',approved:'<span class="badge green">已批准</span>',released:'<span class="badge purple">已放行</span>',rejected:'<span class="badge red">已拒绝</span>'};const typeL={oaddb:'OADDB','eudoc-wp':'EUDOC 工作包','eudoc-release':'EUDOC 放行'};el.innerHTML=`<div class="g3" style="margin-bottom:14px"><div class="stat"><div class="stat-lbl">OADDB 记录</div><div class="stat-val blue">${recs.filter(r=>r.type==='oaddb').length}</div></div><div class="stat"><div class="stat-lbl">EUDOC 工作包</div><div class="stat-val purple">${recs.filter(r=>r.type==='eudoc-wp').length}</div></div><div class="stat"><div class="stat-lbl">已放行</div><div class="stat-val green">${recs.filter(r=>r.status==='released').length}</div></div></div><div class="card"><div class="tw"><table><thead><tr><th>类型</th><th>名称</th><th>版本</th><th>负责人</th><th>登记日期</th><th>截止</th><th>状态</th><th>备注</th><th>操作</th></tr></thead><tbody>${recs.length?recs.map(r=>`<tr><td><span class="badge ${r.type==='oaddb'?'blue':r.type==='eudoc-wp'?'purple':'teal'}">${typeL[r.type]||r.type}</span></td><td><input value="${(r.name||'').replace(/"/g,'&quot;')}" style="font-size:12px;padding:3px 6px;min-width:140px" onchange="savePostField(${r.id},'name',this.value)"></td><td><input value="${r.ver||''}" style="font-size:12px;padding:3px 6px;width:60px;font-family:var(--mono)" onchange="savePostField(${r.id},'ver',this.value)"></td><td><input value="${r.owner||''}" style="font-size:12px;padding:3px 6px;width:80px" onchange="savePostField(${r.id},'owner',this.value)"></td><td><input type="date" value="${r.date||''}" style="font-size:12px;padding:3px 6px" onchange="savePostField(${r.id},'date',this.value)"></td><td>${dBadge(r.deadline,r.status==='released'||r.status==='approved')}<input type="date" value="${r.deadline||''}" style="font-size:11px;padding:2px 4px;margin-top:3px;width:110px" onchange="savePostField(${r.id},'deadline',this.value)"></td><td><select style="font-size:12px;padding:3px 6px" onchange="savePostField(${r.id},'status',this.value)"><option value="draft" ${r.status==='draft'?'selected':''}>草稿</option><option value="submitted" ${r.status==='submitted'?'selected':''}>已提交</option><option value="approved" ${r.status==='approved'?'selected':''}>已批准</option><option value="released" ${r.status==='released'?'selected':''}>已放行</option><option value="rejected" ${r.status==='rejected'?'selected':''}>已拒绝</option></select></td><td><input value="${(r.note||'').replace(/"/g,'&quot;')}" style="font-size:11.5px;padding:3px 6px;min-width:120px;color:var(--muted)" placeholder="备注..." onchange="savePostField(${r.id},'note',this.value)"></td><td style="white-space:nowrap"><button class="btn btn-danger btn-icon btn-sm" onclick="delPostCert(${r.id})">✕</button></td></tr>`).join(''):'<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:16px">暂无记录</td></tr>'}</tbody></table></div></div>`;}
+function savePostField(id,key,val){const r=db.postCerts.find(x=>x.id===id);if(r){r[key]=val;save();updateBadges();}}
+function cyclePostStatus(id){const r=db.postCerts.find(x=>x.id===id);if(!r)return;const s=['draft','submitted','approved','released','rejected'];r.status=s[(s.indexOf(r.status)+1)%s.length];save();renderPostCert();}
+function delPostCert(id){db.postCerts=db.postCerts.filter(x=>x.id!==id);save();renderPostCert();}
+
+
+
+// ════════════════════════ JOBS ════════════════════════
+function renderJobs(){const projF=document.getElementById('job-proj-filter').value;const statusF=document.getElementById('job-status-filter').value;let jobs=projF?db.jobs.filter(j=>j.projectId==projF):db.jobs;if(statusF)jobs=jobs.filter(j=>j.status===statusF);const smap={pending:'<span class="badge gray">待处理</span>',inprog:'<span class="badge amber">进行中</span>',review:'<span class="badge blue">审查中</span>',done:'<span class="badge green">已完成</span>'};
+// stats bar
+const allJobs=projF?db.jobs.filter(j=>j.projectId==projF):db.jobs;const counts={pending:allJobs.filter(j=>j.status==='pending').length,inprog:allJobs.filter(j=>j.status==='inprog').length,review:allJobs.filter(j=>j.status==='review').length,done:allJobs.filter(j=>j.status==='done').length};const totalCost=allJobs.reduce((s,j)=>s+(parseFloat(j.cost)||0),0);document.getElementById('jobs-stats').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap"><div class="stat" style="padding:8px 12px;cursor:pointer;${statusF===''?'border-color:var(--blue)':''}" onclick="document.getElementById('job-status-filter').value='';renderJobs()"><div class="stat-lbl">全部</div><div class="stat-val" style="font-size:16px">${allJobs.length}</div></div><div class="stat" style="padding:8px 12px;cursor:pointer;${statusF==='pending'?'border-color:var(--border2)':''}" onclick="document.getElementById('job-status-filter').value='pending';renderJobs()"><div class="stat-lbl">待处理</div><div class="stat-val" style="font-size:16px;color:var(--muted)">${counts.pending}</div></div><div class="stat" style="padding:8px 12px;cursor:pointer;${statusF==='inprog'?'border-color:var(--amber)':''}" onclick="document.getElementById('job-status-filter').value='inprog';renderJobs()"><div class="stat-lbl">进行中</div><div class="stat-val amber" style="font-size:16px">${counts.inprog}</div></div><div class="stat" style="padding:8px 12px;cursor:pointer;${statusF==='review'?'border-color:var(--blue)':''}" onclick="document.getElementById('job-status-filter').value='review';renderJobs()"><div class="stat-lbl">审查中</div><div class="stat-val blue" style="font-size:16px">${counts.review}</div></div><div class="stat" style="padding:8px 12px;cursor:pointer;${statusF==='done'?'border-color:var(--green)':''}" onclick="document.getElementById('job-status-filter').value='done';renderJobs()"><div class="stat-lbl">已完成</div><div class="stat-val green" style="font-size:16px">${counts.done}</div></div><div class="stat" style="padding:8px 12px"><div class="stat-lbl">总费用</div><div class="stat-val blue" style="font-size:16px">¥${totalCost.toLocaleString()}</div></div></div>`;
+document.getElementById('jobs-tbody').innerHTML=jobs.length?jobs.map(j=>`<tr><td class="mono">${j.job||'—'}</td><td class="mono">${j.quote||'—'}</td><td class="mono">${j.po||'—'}</td><td>${j.product||'—'}</td><td class="mono">${j.model||'—'}</td><td><span class="badge teal">${j.service||'—'}</span></td><td>${j.am||'—'}</td><td>${j.pe||'—'}</td><td>${j.csr||'—'}</td><td class="mono">¥${(parseFloat(j.cost)||0).toLocaleString()}</td><td>${smap[j.status]||j.status}</td><td style="max-width:160px;font-size:11.5px;color:var(--muted)">${j.remark?`<span title="${j.remark}">${j.remark.length>30?j.remark.slice(0,30)+'…':j.remark}</span>`:'—'}</td><td style="display:flex;gap:3px;white-space:nowrap"><button class="btn btn-ghost btn-icon btn-sm" title="切换状态" onclick="cycleJobStatus(${j.id})">↺</button><button class="btn btn-amber btn-icon btn-sm" title="编辑" onclick="editJob(${j.id})">✏</button><button class="btn btn-danger btn-icon btn-sm" title="删除" onclick="delJob(${j.id})">✕</button></td></tr>`).join(''):'<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:16px">暂无 Job 记录</td></tr>';}
+function openJobModal(id){
+  document.getElementById('jf-id').value=id||'';
+  if(id){
+    const j=db.jobs.find(x=>x.id===id);if(!j)return;
+    document.getElementById('modal-job-title').textContent='编辑 Job 记录';
+    document.getElementById('jf-job').value=j.job||'';document.getElementById('jf-quote').value=j.quote||'';document.getElementById('jf-po').value=j.po||'';document.getElementById('jf-app').value=j.applicant||'';document.getElementById('jf-contact').value=j.contact||'';document.getElementById('jf-product').value=j.product||'';document.getElementById('jf-model').value=j.model||'';document.getElementById('jf-service').value=j.service||'';document.getElementById('jf-am').value=j.am||'';document.getElementById('jf-pe').value=j.pe||'';document.getElementById('jf-csr').value=j.csr||'';document.getElementById('jf-cost').value=j.cost||0;document.getElementById('jf-status').value=j.status||'pending';document.getElementById('jf-proj').value=j.projectId||'';document.getElementById('jf-remark').value=j.remark||'';
+  }else{
+    document.getElementById('modal-job-title').textContent='新增 Job 记录';
+    ['jf-job','jf-quote','jf-po','jf-contact','jf-product','jf-model','jf-service','jf-pe','jf-remark'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('jf-app').value='Bosch Power Tools (China) Co. Ltd.';document.getElementById('jf-am').value='Xiaoming';document.getElementById('jf-csr').value='MLI';document.getElementById('jf-cost').value='';document.getElementById('jf-status').value='pending';document.getElementById('jf-proj').value='';
+  }
+  document.getElementById('modal-job').classList.add('open');
+}
+function editJob(id){openJobModal(id);}
+function saveJob(){const eid=document.getElementById('jf-id').value;const jdata={job:document.getElementById('jf-job').value.trim(),quote:document.getElementById('jf-quote').value.trim(),po:document.getElementById('jf-po').value.trim(),applicant:document.getElementById('jf-app').value.trim(),contact:document.getElementById('jf-contact').value.trim(),product:document.getElementById('jf-product').value.trim(),model:document.getElementById('jf-model').value.trim(),service:document.getElementById('jf-service').value.trim(),am:document.getElementById('jf-am').value.trim(),pe:document.getElementById('jf-pe').value.trim(),csr:document.getElementById('jf-csr').value.trim(),cost:parseFloat(document.getElementById('jf-cost').value)||0,status:document.getElementById('jf-status').value,projectId:parseInt(document.getElementById('jf-proj').value)||null,remark:document.getElementById('jf-remark').value.trim()};if(eid){const j=db.jobs.find(x=>x.id==eid);if(j)Object.assign(j,jdata);}else{db.jobs.push({id:Date.now(),...jdata});}save();closeModal('modal-job');renderJobs();}
+function cycleJobStatus(id){const j=db.jobs.find(x=>x.id===id);if(!j)return;const s=['pending','inprog','review','done'];j.status=s[(s.indexOf(j.status)+1)%s.length];save();renderJobs();}
+function delJob(id){db.jobs=db.jobs.filter(x=>x.id!==id);save();renderJobs();}
+
+// ════════════════════════ WORKLOG ════════════════════════
+const WL_CAT = {work:'📋 工作', knowledge:'💡 知识点', meeting:'🗣 会议', issue:'⚠️ 问题', other:'📌 其他'};
+const WL_CAT_CLS = {work:'blue', knowledge:'green', meeting:'purple', issue:'amber', other:'gray'};
+
+function renderWorklog(){
+  const search = (document.getElementById('wl-search')?.value||'').toLowerCase();
+  const catF   = document.getElementById('wl-cat-filter')?.value||'';
+  let logs = [...(db.worklog||[])];
+  if(catF)   logs = logs.filter(l=>l.cat===catF);
+  if(search) logs = logs.filter(l=>(l.title+l.content+l.tags).toLowerCase().includes(search));
+  logs.sort((a,b)=>new Date(b.time)-new Date(a.time));
+
+  const el = document.getElementById('worklog-list');
+  if(!logs.length){
+    el.innerHTML='<div class="empty"><div class="empty-ico">📓</div><div>暂无日志记录，用上方快速输入栏开始记录吧</div></div>';
+    return;
+  }
+
+  // Group by date
+  const groups = {};
+  logs.forEach(l=>{
+    const day = l.time ? l.time.split('T')[0] : '未知日期';
+    if(!groups[day]) groups[day]=[];
+    groups[day].push(l);
+  });
+
+  el.innerHTML = Object.entries(groups).map(([day, items])=>{
+    const dayLabel = day === new Date().toISOString().split('T')[0] ? `今天 · ${day}` : day;
+    const cards = items.map(l=>{
+      const timeStr = l.time ? new Date(l.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) : '';
+      const proj = db.projects.find(p=>p.id===l.projectId);
+      const tags = (l.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+      return `<div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:8px;position:relative;border-left:3px solid var(--${WL_CAT_CLS[l.cat]||'blue'})">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:13px;font-weight:600">${l.title||'—'}</span>
+            <span class="badge ${WL_CAT_CLS[l.cat]||'gray'}" style="font-size:10px">${WL_CAT[l.cat]||l.cat}</span>
+            ${proj?`<span class="badge teal" style="font-size:10px">${proj.name}</span>`:''}
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;margin-left:8px">
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-right:4px">${timeStr}</span>
+            <button class="btn btn-amber btn-icon btn-sm" title="编辑" onclick="editWorklog(${l.id})">✏</button>
+            <button class="btn btn-danger btn-icon btn-sm" title="删除" onclick="delWorklog(${l.id})">✕</button>
+          </div>
+        </div>
+        ${l.content?`<div style="font-size:12.5px;color:var(--muted);line-height:1.7;margin-bottom:8px;white-space:pre-wrap">${l.content}</div>`:''}
+        ${tags.length?`<div style="display:flex;gap:4px;flex-wrap:wrap">${tags.map(t=>`<span style="font-size:10.5px;padding:2px 8px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--muted)">#${t}</span>`).join('')}</div>`:''}
+      </div>`;
+    }).join('');
+    return `<div style="margin-bottom:20px">
+      <div style="font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.05em;margin-bottom:8px;display:flex;align-items:center;gap:8px">
+        <span>${dayLabel}</span>
+        <span style="font-weight:400;color:var(--hint)">(${items.length} 条)</span>
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+      </div>
+      ${cards}
+    </div>`;
+  }).join('');
+}
+
+function openWorklogModal(id){
+  const now = new Date();
+  // datetime-local format: yyyy-MM-ddTHH:mm
+  const localNow = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  document.getElementById('wl-edit-id').value = id||'';
+  if(id){
+    const l = db.worklog.find(x=>x.id===id);
+    if(!l) return;
+    document.getElementById('wl-modal-title').textContent = '编辑工作日志';
+    document.getElementById('wl-title').value   = l.title||'';
+    document.getElementById('wl-time').value    = l.time ? l.time.slice(0,16) : localNow;
+    document.getElementById('wl-cat').value     = l.cat||'work';
+    document.getElementById('wl-content').value = l.content||'';
+    document.getElementById('wl-tags').value    = l.tags||'';
+    document.getElementById('wl-proj').value    = l.projectId||'';
+  } else {
+    document.getElementById('wl-modal-title').textContent = '新增工作日志';
+    document.getElementById('wl-title').value   = '';
+    document.getElementById('wl-time').value    = localNow;
+    document.getElementById('wl-cat').value     = 'work';
+    document.getElementById('wl-content').value = '';
+    document.getElementById('wl-tags').value    = '';
+    document.getElementById('wl-proj').value    = '';
+  }
+  document.getElementById('modal-worklog').classList.add('open');
+}
+
+function saveWorklog(){
+  const title = document.getElementById('wl-title').value.trim();
+  if(!title){alert('请填写标题');return;}
+  const eid = document.getElementById('wl-edit-id').value;
+  const entry = {
+    title,
+    time:      document.getElementById('wl-time').value || new Date().toISOString().slice(0,16),
+    cat:       document.getElementById('wl-cat').value,
+    content:   document.getElementById('wl-content').value.trim(),
+    tags:      document.getElementById('wl-tags').value.trim(),
+    projectId: parseInt(document.getElementById('wl-proj').value)||null,
+  };
+  if(eid){
+    const l = db.worklog.find(x=>x.id==eid);
+    if(l) Object.assign(l, entry);
+  } else {
+    db.worklog.push({id:Date.now(), ...entry});
+  }
+  save(); closeModal('modal-worklog'); renderWorklog();
+}
+
+function editWorklog(id){ openWorklogModal(id); }
+
+function delWorklog(id){
+  if(!confirm('删除这条日志？')) return;
+  db.worklog = db.worklog.filter(x=>x.id!==id);
+  save(); renderWorklog();
+}
+
+function quickAddWorklog(){
+  const title = document.getElementById('wl-quick-title').value.trim();
+  if(!title){alert('请填写标题');return;}
+  const now = new Date();
+  const localNow = new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  db.worklog.push({
+    id: Date.now(),
+    title,
+    time: localNow,
+    cat:  document.getElementById('wl-quick-cat').value,
+    content: document.getElementById('wl-quick-content').value.trim(),
+    tags: '',
+    projectId: null,
+  });
+  document.getElementById('wl-quick-title').value   = '';
+  document.getElementById('wl-quick-content').value = '';
+  save(); renderWorklog();
+}
+
+// ════════════════════════ IMPORT ════════════════════════
+let pendingJobImport=[];
+function switchImportTab(t){
+  document.getElementById('import-tab-project').style.display=t==='project'?'block':'none';
+  document.getElementById('import-tab-job').style.display=t==='job'?'block':'none';
+  document.querySelectorAll('#import-tabs .tab-btn').forEach((b,i)=>b.classList.toggle('active',['project','job'][i]===t));
+}
+// ════════════════════════════════════════════════
+// ── PCB/PCP 导入 — 全字段提取引擎 ──
+// ════════════════════════════════════════════════
+function onDragOverProj(e){e.preventDefault();document.getElementById('drop-zone-proj').classList.add('drag-over');}
+function onDragLeaveProj(e){document.getElementById('drop-zone-proj').classList.remove('drag-over');}
+function onDropProj(e){e.preventDefault();document.getElementById('drop-zone-proj').classList.remove('drag-over');handleProjFiles(e.dataTransfer.files);}
+function onFileSelectProj(e){handleProjFiles(e.target.files);}
+
+function handleProjFiles(files){
+  const f = files[0]; if(!f) return;
+  const preview = document.getElementById('import-preview-proj');
+  const parsed  = document.getElementById('parsed-preview-proj');
+  preview.innerHTML = `<div class="upload-preview">📎 ${f.name} (${(f.size/1024).toFixed(1)} KB) — 正在读取文档内容...</div>`;
+  parsed.innerHTML  = '<div style="font-size:12px;color:var(--muted)">⏳ 解析文档中，请稍候...</div>';
+
+  const ext = f.name.split('.').pop().toLowerCase();
+
+  if(ext === 'docx') {
+    if(typeof mammoth === 'undefined'){
+      preview.innerHTML += `<div class="upload-preview" style="color:var(--red)">❌ mammoth 库未加载，请检查网络后刷新页面</div>`;
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = e => {
+      mammoth.extractRawText({arrayBuffer: e.target.result})
+        .then(result => {
+          preview.innerHTML = `<div class="upload-preview">✅ ${f.name} — .docx 文档已读取 (${result.value.length} 字符)</div>`;
+          const fields = extractPCBFields(result.value, f.name);
+          showParsedPreview(fields, result.value);
+        })
+        .catch(err => {
+          preview.innerHTML = `<div class="upload-preview" style="color:var(--red)">❌ .docx 解析失败: ${err.message}</div>`;
+        });
+    };
+    reader.readAsArrayBuffer(f);
+
+  } else if(ext === 'pdf') {
+    // PDF: read as binary, extract embedded text via basic scan (no heavy lib needed)
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        // Extract readable strings from PDF binary (works for text-based PDFs)
+        const bytes = new Uint8Array(e.target.result);
+        let text = '';
+        // Decode BT...ET blocks and stream text
+        const raw = new TextDecoder('latin1').decode(bytes);
+        const btMatches = raw.matchAll(/BT\s+([\s\S]*?)\s+ET/g);
+        for(const m of btMatches){
+          const block = m[1];
+          const strMatches = block.matchAll(/\(([^)]{1,200})\)\s*Tj/g);
+          for(const s of strMatches) text += s[1] + ' ';
+          const arrMatches = block.matchAll(/\[([^\]]+)\]\s*TJ/g);
+          for(const a of arrMatches){
+            const parts = a[1].matchAll(/\(([^)]{1,200})\)/g);
+            for(const p of parts) text += p[1];
+            text += ' ';
+          }
+        }
+        // Also try to get plain text streams
+        const streamMatches = raw.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g);
+        for(const m of streamMatches){
+          const s = m[1];
+          if(s.includes('Project') || s.includes('APM') || s.includes('PCB') || s.includes('PCP') || s.includes('Bosch'))
+            text += s + '\n';
+        }
+        text = text.replace(/[^\x20-\x7E\n\r\u00C0-\u024F\u4E00-\u9FFF]/g, ' ').replace(/\s{3,}/g,' ').trim();
+        if(text.length < 50) {
+          preview.innerHTML = `<div class="upload-preview" style="color:var(--amber)">⚠️ ${f.name} — PDF 文本提取有限 (${text.length} 字符)，建议改用粘贴方式</div>`;
+        } else {
+          preview.innerHTML = `<div class="upload-preview">✅ ${f.name} — PDF 已提取文本 (${text.length} 字符)</div>`;
+        }
+        const fields = extractPCBFields(text, f.name);
+        showParsedPreview(fields, text);
+      } catch(err) {
+        preview.innerHTML = `<div class="upload-preview" style="color:var(--red)">❌ PDF 读取失败: ${err.message}。建议将 PDF 内容复制后使用下方粘贴框。</div>`;
+      }
+    };
+    reader.readAsArrayBuffer(f);
+
+  } else if(f.type.startsWith('image/')) {
+    // Image: show preview + extract from filename only
+    const reader = new FileReader();
+    reader.onload = re => {
+      const img = document.createElement('img');
+      img.src = re.target.result;
+      img.style.cssText = 'max-width:100%;border-radius:6px;margin-top:8px;border:1px solid var(--border)';
+      document.getElementById('import-preview-proj').appendChild(img);
+    };
+    reader.readAsDataURL(f);
+    preview.innerHTML = `<div class="upload-preview">🖼 ${f.name} — 图片截屏（仅从文件名识别，建议复制截屏中的文字到下方粘贴框）</div>`;
+    const fields = extractPCBFields('', f.name);
+    showParsedPreview(fields, '');
+
+  } else {
+    preview.innerHTML = `<div class="upload-preview" style="color:var(--red)">❌ 不支持格式 .${ext}，请上传 .docx / .pdf 或图片截屏</div>`;
+  }
+}
+
+// ── 核心字段提取引擎 — 覆盖 PCP/PCB 全部字段 ──
+function extractPCBFields(text, filename) {
+  const t = text || '';
+  const fn = filename || '';
+  const lines = t.split(/[\n\r]+/).map(l => l.trim()).filter(Boolean);
+
+  // Helper: search by multiple patterns, return first match
+  function find(...patterns) {
+    for(const pat of patterns) {
+      // Try line-by-line key:value
+      for(const line of lines) {
+        const m = line.match(pat);
+        if(m && m[1] && m[1].trim()) return m[1].trim();
+      }
+      // Try whole-text
+      const m = t.match(pat);
+      if(m && m[1] && m[1].trim()) return m[1].trim();
+    }
+    return '';
+  }
+
+  // Helper: find after a keyword label (table format: label | value)
+  function findAfterLabel(label) {
+    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const pat = new RegExp(escaped + '\\s*[:\\|\\t]\\s*(.+)', 'i');
+    return find(pat);
+  }
+
+  // ── Project ID ──
+  const pid = find(
+    /Project\s*(?:ID|No\.?|Number|编号)\s*[:\|：\t]\s*([A-Z0-9\-_]{3,20})/i,
+    /\bPID\s*[:\|：]\s*([A-Z0-9\-_]{3,20})/i,
+    /Project\s*ID\s*[:\|：]?\s*\n?\s*([A-Z0-9\-_]{3,20})/i,
+    /(?:^|\s)(\d{5,6})(?:\s|$)/
+  ) || fn.match(/[_\-](\d{5,6})[_\-]/)?.[1] || fn.match(/(\d{5,6})/)?.[1] || '';
+
+  // ── Product Name / KDL ──
+  const name = find(
+    /Product\s*(?:Name|名称|Designation|Description)\s*[:\|：\t]\s*(.+)/i,
+    /KDL\s*[:\|：\t]\s*(.+)/i,
+    /Project\s*Name\s*[:\|：\t]\s*(.+)/i,
+    /产品名称\s*[:\|：]\s*(.+)/,
+    /Tool\s*(?:Name|Model|Type)\s*[:\|：\t]\s*(.+)/i,
+    /(?:GSB|GBH|GWS|GKS|GST|GOP|GFT|GSH|GEX|GAS|GHO|GFF|GBM|GCB)\s*[\d\-\s]+[A-Z]*/i
+  ) || fn.replace(/\.(docx|pdf|pptx|txt)$/i,'').replace(/[_\-]/g,' ').replace(/^(PCB|PCP|PcB|PcP)\s*/i,'').trim() || '';
+
+  // ── APM ──
+  const apm = find(
+    /APM\s*[:\|：\t]\s*(.+)/i,
+    /Approval\s*(?:Project)?\s*Manager\s*[:\|：\t]\s*(.+)/i,
+    /C\s*[-–]\s*APM\s*[:\|：\t]\s*(.+)/i,
+    /APM\s*\(.*?\)\s*[:\|：\t]\s*(.+)/i,
+    /(?:APM|Approval Manager)[^\n]{0,20}:\s*(.+)/i
+  );
+
+  // ── Segment Team ──
+  const segmentTeam = find(
+    /Segment\s*Team\s*[:\|：\t]\s*(.+)/i,
+    /ETS\s*[:\|：\t]\s*(.+)/i,
+    /(?:Business\s*)?Team\s*[:\|：\t]\s*(.+)/i,
+    /Department\s*[:\|：\t]\s*(.+)/i,
+    /(ETS\d+[^\s,]*)/i
+  );
+
+  // ── PjM / PO ──
+  const pjm = find(
+    /PjM\s*[:\|：\/\t]\s*(.+)/i,
+    /PO\s*\/\s*PjM\s*[:\|：\t]\s*(.+)/i,
+    /Project\s*(?:Manager|Officer)\s*[:\|：\t]\s*(.+)/i,
+    /PjM\s*\(.*?\)\s*[:\|：\t]\s*(.+)/i,
+    /(?:^|\n)\s*PO\s*[:\|：]\s*(.+)/i
+  );
+
+  // ── Engineering ──
+  const eng = find(
+    /Engineer(?:ing)?\s*(?:Resp\.?|Responsible|Contact)?\s*[:\|：\t]\s*(.+)/i,
+    /Eng\.?\s*Resp\.?\s*[:\|：\t]\s*(.+)/i,
+    /R&D\s*[:\|：\t]\s*(.+)/i,
+    /Engineering\s*[:\|：\t]\s*(.+)/i
+  );
+
+  // ── PCB Date ──
+  const pcb = find(
+    /PCB\s*(?:Date|Datum|日期|Issue\s*Date)\s*[:\|：\t]\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i,
+    /PCB\s*[:\|：]\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i,
+    /Date\s+PCB\s*[:\|：\t]\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i,
+    /Issued\s*(?:on|:)\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i
+  );
+
+  // ── PCP Date ──
+  const pcp = find(
+    /PCP\s*(?:Date|Datum|日期|Version\s*Date)\s*[:\|：\t]\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i,
+    /PCP\s*[:\|：]\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i,
+    /Date\s+PCP\s*[:\|：\t]\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i
+  );
+
+  // ── Document date (fallback for PCB/PCP) ──
+  const docDate = find(
+    /(?:Document|Doc\.?|Issue)\s*Date\s*[:\|：\t]\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i,
+    /Date\s*[:\|：\t]\s*([\d]{4}[-\/\.]\d{1,2}[-\/\.]\d{1,2})/i,
+    /([\d]{4}[-\/\.]\d{2}[-\/\.]\d{2})/
+  );
+
+  // ── Countries / Target Markets ──
+  const countries = find(
+    /Target\s*(?:Market|Country|Countries|Markets)\s*[:\|：\t]\s*(.+)/i,
+    /Country\s*(?:List|Execution)\s*[:\|：\t]\s*(.+)/i,
+    /Countries\s*[:\|：\t]\s*(.+)/i,
+    /目标市场\s*[:\|：]\s*(.+)/,
+    /Sales\s*(?:Region|Market|Country)\s*[:\|：\t]\s*(.+)/i,
+    /Market\s*[:\|：\t]\s*(.+)/i
+  );
+
+  // ── Applicant ──
+  const applicant = find(
+    /Applicant\s*(?:\(CB\))?\s*[:\|：\t]\s*(.+)/i,
+    /申请人\s*[:\|：]\s*(.+)/,
+    /Client\s*[:\|：\t]\s*(.+)/i,
+    /Customer\s*[:\|：\t]\s*(.+)/i
+  );
+
+  // ── Manufacturer ──
+  const mfr = find(
+    /Manufacturer\s*[:\|：\t]\s*(.+)/i,
+    /Manufacturing\s*Company\s*[:\|：\t]\s*(.+)/i,
+    /制造商\s*[:\|：]\s*(.+)/,
+    /Robert Bosch Power Tools[^\n]*/i
+  );
+
+  // ── Factory ──
+  const factory = find(
+    /Factory\s*(?:Location|Site|Address)?\s*[:\|：\t]\s*(.+)/i,
+    /Manufacturing\s*(?:Site|Location|Plant)\s*[:\|：\t]\s*(.+)/i,
+    /生产工厂\s*[:\|：]\s*(.+)/,
+    /Production\s*Site\s*[:\|：\t]\s*(.+)/i
+  );
+
+  // ── Project Type ──
+  const projType = find(
+    /Project\s*Type\s*[:\|：\t]\s*(.+)/i,
+    /Type\s+of\s+Project\s*[:\|：\t]\s*(.+)/i,
+    /项目类型\s*[:\|：]\s*(.+)/
+  );
+
+  // ── Business Team ──
+  const team = find(
+    /Business\s*(?:Unit|Team)\s*[:\|：\t]\s*(.+)/i,
+    /BU\s*[:\|：\t]\s*(.+)/i,
+    /Division\s*[:\|：\t]\s*(.+)/i
+  );
+
+  // ── Standard / Product Category ──
+  const standard = find(
+    /Standard\s*[:\|：\t]\s*(IEC\s*\d[\d\-\.]+[^\n]*)/i,
+    /IEC\s*(62841[\-\d\.]+)/i,
+    /EN\s*(62841[\-\d\.]+)/i,
+    /(?:Applicable\s*)?Standard\s*[:\|：\t]\s*(.+)/i,
+    /Norm\s*[:\|：\t]\s*(.+)/i
+  );
+
+  // ── Model Name ──
+  const model = find(
+    /Model\s*(?:Name|No\.?|Number|Designation)?\s*[:\|：\t]\s*(.+)/i,
+    /(?:Product\s*)?Model\s*[:\|：\t]\s*(.+)/i,
+    /型号\s*[:\|：]\s*(.+)/,
+    /Tool\s*Model\s*[:\|：\t]\s*(.+)/i
+  );
+
+  // ── Part Number ──
+  const partNo = find(
+    /Part\s*(?:Number|No\.?)\s*[:\|：\t]\s*([0-9 ]{7,20})/i,
+    /Bare\s*Tool\s*(?:Part\s*No\.?)?\s*[:\|：\t]\s*([0-9 ]{7,20})/i,
+    /零件号\s*[:\|：]\s*(.+)/,
+    /Ordering\s*No\.?\s*[:\|：\t]\s*([0-9 ]{7,20})/i
+  );
+
+  // ── Voltage ──
+  const voltage = find(
+    /(?:Rated\s*)?Voltage\s*[:\|：\t]\s*([\d\-\/Vv ~]+V[^\n,]*)/i,
+    /额定电压\s*[:\|：]\s*(.+)/,
+    /Vac\s*[:\|：\t]?\s*([\d\-\/]+\s*V[^\n]*)/i,
+    /((?:100|110|115|120|220|230|240|100-240)[^\n,]{0,10}V)/i
+  );
+
+  // ── Rated Power ──
+  const power = find(
+    /(?:Rated\s*)?Power\s*(?:Input|Output)?\s*[:\|：\t]\s*([\d\.,]+\s*W[^\n,]*)/i,
+    /额定功率\s*[:\|：]\s*(.+)/,
+    /Watt(?:age)?\s*[:\|：\t]\s*([\d\.,]+\s*W[^\n]*)/i,
+    /([\d]{2,4}\s*W)/i
+  );
+
+  // ── Rated Current ──
+  const current = find(
+    /(?:Rated\s*)?Current\s*[:\|：\t]\s*([\d\.,]+\s*A[^\n,]*)/i,
+    /额定电流\s*[:\|：]\s*(.+)/,
+    /([\d\.]+\s*A(?:mp)?)/i
+  );
+
+  // ── Frequency ──
+  const freq = find(
+    /Frequency\s*[:\|：\t]\s*([\d\/\s]+Hz[^\n,]*)/i,
+    /频率\s*[:\|：]\s*(.+)/,
+    /(50\s*\/?\s*60\s*Hz)/i,
+    /(50\s*Hz|60\s*Hz)/i
+  );
+
+  // ── Milestones ──
+  const ms = {};
+  const msPatterns = [
+    ['Samples for certification','samples.*certification|C.*sample.*pilot|D.*sample.*pilot'],
+    ['Start of Initial Approval Testing','start.*initial.*approval|initial.*approval.*testing|begin.*testing'],
+    ['Due date for approval documents','due.*date.*approval|approval.*document.*due'],
+    ['Country Execution C/D-samples','country.*execution|C\/D.*sample.*execution']
+  ];
+  msPatterns.forEach(([key, pat]) => {
+    const re = new RegExp('(?:' + pat + ')[^\\n]{0,80}(\\d{4}[-\\/.]\\d{1,2}[-\\/.]\\d{1,2})', 'i');
+    const m = t.match(re);
+    if(m) ms[key] = m[1];
+  });
+
+  // ── Note / Remarks ──
+  const note = find(
+    /(?:General\s*)?Remark[s]?\s*[:\|：\t]\s*(.+)/i,
+    /Note[s]?\s*[:\|：\t]\s*(.+)/i,
+    /备注\s*[:\|：]\s*(.+)/
+  );
+
+  // ── Version from filename as fallback for doc date ──
+  const verFn = fn.match(/V(\d+[._]\d*)/i)?.[1];
+
+  // Normalize dates (convert dd.mm.yyyy or dd/mm/yyyy to yyyy-mm-dd)
+  function normDate(d) {
+    if(!d) return '';
+    d = d.trim();
+    // yyyy-mm-dd already
+    if(/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    // dd.mm.yyyy or dd/mm/yyyy
+    const m1 = d.match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{4})$/);
+    if(m1) return `${m1[3]}-${m1[2].padStart(2,'0')}-${m1[1].padStart(2,'0')}`;
+    // yyyy.mm.dd or yyyy/mm/dd
+    const m2 = d.match(/^(\d{4})[.\/](\d{1,2})[.\/](\d{1,2})$/);
+    if(m2) return `${m2[1]}-${m2[2].padStart(2,'0')}-${m2[3].padStart(2,'0')}`;
+    return d;
+  }
+
+  return {
+    pid, name, apm, segmentTeam, pjm, eng,
+    pcb: normDate(pcb || docDate),
+    pcp: normDate(pcp || docDate),
+    countries, applicant, mfr, factory,
+    projType, team, standard, model, partNo,
+    voltage, power, current, freq,
+    milestones: ms, note,
+    _version: verFn || '',
+    _source: filename
+  };
+}
+
+// ── 渲染识别结果 + 填表按钮 ──
+function showParsedPreview(f, rawText) {
+  const el = document.getElementById('parsed-preview-proj');
+  const fields = [
+    ['Project ID',        f.pid],
+    ['Product Name/KDL',  f.name],
+    ['APM',               f.apm],
+    ['Segment Team',      f.segmentTeam],
+    ['PjM / PO',          f.pjm],
+    ['Engineering',       f.eng],
+    ['PCB Date',          f.pcb],
+    ['PCP Date',          f.pcp],
+    ['Target Markets',    f.countries],
+    ['Applicant (CB)',    f.applicant],
+    ['Manufacturer',      f.mfr],
+    ['Factory',           f.factory],
+    ['Project Type',      f.projType],
+    ['Business Team',     f.team],
+    ['Standard',          f.standard],
+    ['Model Name',        f.model],
+    ['Part Number',       f.partNo],
+    ['Voltage',           f.voltage],
+    ['Power',             f.power],
+    ['Current',           f.current],
+    ['Frequency',         f.freq],
+    ['Note',              f.note],
+  ];
+  const found = fields.filter(([,v]) => v);
+  const missing = fields.filter(([,v]) => !v).map(([k]) => k);
+
+  const rows = fields.map(([k,v]) => `
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:5px 10px;font-weight:600;color:var(--muted);font-size:11.5px;white-space:nowrap;width:38%">${k}</td>
+      <td style="padding:5px 10px;font-size:12.5px;color:${v?'var(--text)':'var(--hint)'}">
+        ${v ? `<span class="mono" style="word-break:break-all">${v}</span>` : '<span style="font-style:italic">未识别到</span>'}
+      </td>
+    </tr>`).join('');
+
+  // Store parsed data for fillForm
+  window._lastParsed = f;
+
+  el.innerHTML = `
+    <div style="background:var(--blue-lt);border:1px solid var(--blue-bd);border-radius:8px;padding:12px 14px;font-size:12.5px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-weight:700;color:var(--blue)">🤖 PCB/PCP 自动识别结果</div>
+        <span style="font-size:11px;color:var(--muted)">✅ 识别 ${found.length} 项 · ⬜ 未识别 ${missing.length} 项</span>
+      </div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">${rows}</table></div>
+      ${missing.length ? `<div style="margin-top:8px;font-size:11px;color:var(--muted)">未识别字段：${missing.join('、')}</div>` : ''}
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="fillFormFromParsed()">→ 填入新建项目表单</button>
+        ${rawText ? `<button class="btn btn-ghost btn-sm" onclick="document.getElementById('paste-text-proj').value=\`${rawText.slice(0,3000).replace(/`/g,"'")}\`;document.getElementById('parsed-preview-proj').scrollIntoView()">📋 查看原始文本</button>` : ''}
+      </div>
+    </div>`;
+}
+
+// ── 将识别结果填入新建项目表单 ──
+function fillFormFromParsed() {
+  const f = window._lastParsed;
+  if(!f){ alert('没有识别到数据，请先上传文件'); return; }
+  const set = (id, val) => { const el=document.getElementById(id); if(el&&val) el.value=val; };
+  set('pf-pid',      f.pid);
+  set('pf-name',     f.name || f.model);
+  set('pf-apm',      f.apm);
+  set('pf-pjm',      f.pjm);
+  set('pf-eng',      f.eng);
+  set('pf-team',     f.segmentTeam || f.team);
+  set('pf-pcb',      f.pcb);
+  set('pf-pcp',      f.pcp);
+  set('pf-countries',f.countries);
+  set('pf-note',     f.note);
+  if(f.applicant)  set('pf-applicant', f.applicant);
+  if(f.mfr)        set('pf-mfr',       f.mfr);
+  if(f.factory)    set('pf-factory',   f.factory);
+  // Milestones
+  if(f.milestones && Object.keys(f.milestones).length) {
+    document.getElementById('ms-rows').innerHTML = '';
+    Object.entries(f.milestones).forEach(([name, date]) => addMsRow(name, date, ''));
+  }
+  document.getElementById('modal-new-proj').classList.add('open');
+  alert(`✅ 已填入 ${Object.values(f).filter(v=>v&&typeof v==='string'&&v.trim()).length} 个字段，请检查并补充缺失信息。`);
+}
+
+// ── 粘贴文字识别（全字段版） ──
+function doProjPasteImport() {
+  const txt = document.getElementById('paste-text-proj').value.trim();
+  if(!txt){ alert('请粘贴内容'); return; }
+  const fields = extractPCBFields(txt, '');
+  showParsedPreview(fields, txt);
+  const found = Object.values(fields).filter(v => v && typeof v==='string' && v.trim()).length;
+  document.getElementById('paste-result-proj').textContent = found > 0
+    ? `✓ 识别到 ${found} 个字段，已显示在下方预览，点击「填入表单」按钮继续`
+    : '⚠️ 未识别到明确字段，请确认粘贴的内容是否包含 PCB/PCP 信息';
+}
+
+// ── Job import (Excel/清单) ──
+function onDragOverJob(e){e.preventDefault();document.getElementById('drop-zone-job').classList.add('drag-over');}
+function onDragLeaveJob(e){document.getElementById('drop-zone-job').classList.remove('drag-over');}
+function onDropJob(e){e.preventDefault();document.getElementById('drop-zone-job').classList.remove('drag-over');handleJobFiles(e.dataTransfer.files);}
+function onFileSelectJob(e){handleJobFiles(e.target.files);}
+function handleJobFiles(files){
+  const f = files[0]; if(!f) return;
+  const preview = document.getElementById('import-preview-job');
+  preview.innerHTML = `<div class="upload-preview">📊 ${f.name} (${(f.size/1024).toFixed(1)} KB) — 正在读取...</div>`;
+  document.getElementById('parsed-preview-job').innerHTML = '<div style="font-size:12px;color:var(--muted)">解析中，请稍候...</div>';
+
+  const ext = f.name.split('.').pop().toLowerCase();
+  const reader = new FileReader();
+
+  if(ext === 'csv') {
+    reader.onload = e => {
+      try {
+        const text = e.target.result;
+        const rows = text.split('\n').map(r => r.split(',').map(c => c.trim().replace(/^"|"$/g,'')));
+        const headers = rows[0].map(h => h.toLowerCase().trim());
+        const data = rows.slice(1).filter(r => r.join('').trim()).map(r => {
+          const obj = {}; headers.forEach((h,i) => obj[h] = r[i]||''); return obj;
+        }).filter(o => (o['job no.'||'job']||o['job']||'').trim());
+        preview.innerHTML = `<div class="upload-preview">✅ ${f.name} — 已读取 ${data.length} 行</div>`;
+        previewParsedJobs(data);
+      } catch(err) { preview.innerHTML = `<div class="upload-preview" style="color:var(--red)">❌ CSV 解析失败: ${err.message}</div>`; }
+    };
+    reader.readAsText(f, 'utf-8');
+
+  } else if(ext === 'xlsx' || ext === 'xls') {
+    reader.onload = e => {
+      try {
+        if(typeof XLSX === 'undefined') { preview.innerHTML='<div class="upload-preview" style="color:var(--red)">❌ Excel 解析库未加载，请检查网络连接后刷新页面</div>'; return; }
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, {type:'array'});
+        // Use first sheet
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(ws, {defval:''});
+        // Normalize keys to lowercase
+        const normalized = json.map(row => {
+          const obj = {};
+          Object.keys(row).forEach(k => { obj[k.toLowerCase().trim()] = String(row[k]).trim(); });
+          return obj;
+        });
+        const valid = normalized.filter(o => (o['job no.']||o['job no']||o['job']||'').trim());
+        preview.innerHTML = `<div class="upload-preview">✅ ${f.name} — 读取到 ${json.length} 行，有效 Job 记录 ${valid.length} 条</div>`;
+        if(!valid.length) {
+          document.getElementById('parsed-preview-job').innerHTML = `<div style="font-size:12px;color:var(--red)">⚠️ 未找到有效 Job 记录。请确认表头包含 "Job No." 列。<br>检测到的列名：${Object.keys(normalized[0]||{}).join(' | ')}</div>`;
+          return;
+        }
+        previewParsedJobs(valid);
+      } catch(err) { preview.innerHTML = `<div class="upload-preview" style="color:var(--red)">❌ Excel 解析失败: ${err.message}</div>`; }
+    };
+    reader.readAsArrayBuffer(f);
+
+  } else {
+    preview.innerHTML = `<div class="upload-preview" style="color:var(--red)">❌ 不支持的格式，请上传 .xlsx / .xls / .csv 文件</div>`;
+  }
+}
+function parseJobLine(headers,cols){const get=(keys)=>{for(const k of keys){const i=headers.findIndex(h=>h.includes(k));if(i>=0)return cols[i]||'';}return '';};
+return{job:get(['job no','job']),quote:get(['quotation','quote']),po:get(['po/job','po']),applicant:get(['applicant','app']),contact:get(['contact','联系']),product:get(['product','产品']),model:get(['type/model','model','型号']),service:get(['services','service','服务']),am:get(['am']),pe:get(['pe/pm','pe']),csr:get(['csr']),cost:parseFloat(get(['cost','费用']))||0,status:get(['status','状态'])||'pending',remark:get(['remark','备注'])};}
+// Helper: get value from a row by trying multiple possible key names
+function jget(row, ...keys){for(const k of keys){const v=row[k]||row[k.toLowerCase()]||row[k.toUpperCase()];if(v&&String(v).trim())return String(v).trim();}return '';}
+
+function previewParsedJobs(data){
+  pendingJobImport = data;
+  const el = document.getElementById('parsed-preview-job');
+  if(!data.length){el.innerHTML='<div style="font-size:12px;color:var(--muted)">未识别到有效 Job 记录</div>';return;}
+  const rows = data.slice(0,10).map(j=>{
+    const jobno = jget(j,'job no.','job no','job');
+    const quote = jget(j,'quotation','quote');
+    const product = jget(j,'product','产品');
+    const svc = jget(j,'services','service','服务');
+    const am = jget(j,'am');
+    const pe = jget(j,'pe/pm','pe');
+    const cost = parseFloat(jget(j,'cost','费用')||0)||0;
+    const remark = jget(j,'remark','备注');
+    return `<tr><td class="mono">${jobno||'—'}</td><td class="mono">${quote||'—'}</td><td>${product||'—'}</td><td>${svc||'—'}</td><td>${am||'—'}</td><td>${pe||'—'}</td><td class="mono">¥${cost.toLocaleString()}</td><td style="font-size:11px;color:var(--muted)">${remark}</td></tr>`;
+  }).join('');
+  el.innerHTML = `
+    <div style="margin-bottom:8px;font-size:12.5px;color:var(--green);font-weight:500">✓ 识别到 ${data.length} 条 Job 记录，请确认后点击导入</div>
+    <div class="tw"><table><thead><tr><th>Job No.</th><th>Quotation</th><th>Product</th><th>Services</th><th>AM</th><th>PE/PM</th><th>费用</th><th>备注</th></tr></thead><tbody>${rows}${data.length>10?`<tr><td colspan="8" style="text-align:center;color:var(--muted);font-size:11.5px">...还有 ${data.length-10} 条未显示</td></tr>`:''}</tbody></table></div>
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+      <button class="btn btn-green" onclick="confirmJobImport()">✅ 确认导入全部 ${data.length} 条记录</button>
+      <button class="btn btn-ghost btn-sm" onclick="pendingJobImport=[];document.getElementById('parsed-preview-job').innerHTML='<div style=\\'font-size:12px;color:var(--muted)\\'>已取消</div>'">取消</button>
+    </div>`;
+}
+
+function confirmJobImport(){
+  const pid = parseInt(document.getElementById('paste-proj-job').value)||null;
+  let added = 0;
+  pendingJobImport.forEach(j=>{
+    const jno = jget(j,'job no.','job no','job');
+    if(!jno) return;
+    db.jobs.push({
+      id: Date.now()+Math.random(),
+      job: jno,
+      quote: jget(j,'quotation','quote'),
+      po: jget(j,'po/job','po'),
+      applicant: jget(j,'applicant') || 'Bosch Power Tools (China) Co. Ltd.',
+      contact: jget(j,'contact','联系'),
+      product: jget(j,'product','产品'),
+      model: jget(j,'type/model','model','型号'),
+      service: jget(j,'services','service','服务'),
+      am: jget(j,'am'),
+      pe: jget(j,'pe/pm','pe'),
+      csr: jget(j,'csr') || 'MLI',
+      cost: parseFloat(jget(j,'cost','费用'))||0,
+      status: jget(j,'status','状态') || 'pending',
+      remark: jget(j,'remark','备注'),
+      projectId: pid
+    });
+    added++;
+  });
+  save(); syncAll(); pendingJobImport = [];
+  document.getElementById('parsed-preview-job').innerHTML = `<div style="padding:12px;background:var(--green-lt);border:1px solid var(--green-bd);border-radius:6px;font-size:13px;font-weight:500;color:var(--green)">✅ 已成功导入 ${added} 条 Job 记录！正在跳转到 Job 跟踪表...</div>`;
+  document.getElementById('import-preview-job').innerHTML = '';
+  if(added) setTimeout(()=>nav('jobs'), 1000);
+}
+function doJobPasteImport(){
+  const txt = document.getElementById('paste-text-job').value.trim();
+  if(!txt){alert('请粘贴内容');return;}
+  const lines = txt.split('\n').filter(l=>l.trim());
+  if(lines.length < 2){alert('至少需要表头行和一行数据');return;}
+  const headers = lines[0].split('\t').map(h=>h.trim().toLowerCase());
+  const data = lines.slice(1).map(l=>{
+    const cols = l.split('\t').map(c=>c.trim());
+    const obj = {}; headers.forEach((h,i)=>obj[h]=cols[i]||''); return obj;
+  }).filter(o=>(o['job no.']||o['job no']||o['job']||'').trim());
+  previewParsedJobs(data);
+  document.getElementById('paste-result-job').textContent = data.length ? `✓ 识别到 ${data.length} 条记录，请在下方预览并确认导入` : '⚠️ 未识别到有效 Job 记录，请确认第一行是否为表头，且包含 Job No. 列';
+}
+
+// keep old paste handler for milestones compatibility (used by in-cert paste target)
+function doPasteImport(){doJobPasteImport();}
+
+// ════════════════════════ EXPORT ════════════════════════
+function renderExportPreview(){const pid=document.getElementById('exp-proj').value;const projs=pid?db.projects.filter(p=>p.id==pid):db.projects;document.getElementById('export-preview').innerHTML=`<div style="font-size:12px;color:var(--muted)">将导出 ${projs.length} 个项目的数据，共 ${db.jobs.length} 条 Job 记录，${(db.worklog||[]).length} 条工作日志</div>`;}
+function exportCSV(){const pid=document.getElementById('exp-proj').value;const jobs=pid?db.jobs.filter(j=>j.projectId==pid):db.jobs;let csv='Job No.,Quotation,PO/Job,Product,Type/Model,Services,AM,PE/PM,CSR,Cost,Status,Remark\n';jobs.forEach(j=>{csv+=`${j.job},${j.quote},${j.po},"${j.product}",${j.model},"${j.service}",${j.am},"${j.pe}",${j.csr},${j.cost||0},${j.status},"${j.remark||''}"\n`;});const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`cert_tracker_export_${new Date().toISOString().split('T')[0]}.csv`;a.click();}
+function exportExcel(){
+  if(typeof XLSX === 'undefined') { showToast('❌ XLSX 库未加载，请检查网络后刷新', 'red'); return; }
+  const pid = document.getElementById('exp-proj').value;
+  const projs = pid ? db.projects.filter(p=>p.id==pid) : db.projects;
+  const jobs  = pid ? db.jobs.filter(j=>j.projectId==pid) : db.jobs;
+  const pcs   = pid ? db.postCerts.filter(r=>r.projectId==pid) : db.postCerts;
+  const statusL = {pending:'待处理', inprog:'进行中', review:'审查中', done:'已完成'};
+  const stL = {draft:'草稿', submitted:'已提交', approved:'已批准', released:'已放行', rejected:'已拒绝'};
+  const typeL = {oaddb:'OADDB', 'eudoc-wp':'EUDOC工作包', 'eudoc-release':'EUDOC放行'};
+  const wb = XLSX.utils.book_new();
+
+  if(document.getElementById('exp-overview').checked){
+    const rows=[['Project ID','产品名称','类型','APM','PjM','Engineering','PCB日期','PCP日期','阶段','目标市场','进度%','备注']];
+    projs.forEach(p=>rows.push([p.pid||'',p.name||'',p.type||'',p.apm||'',p.pjm||'',p.eng||'',p.pcb||'',p.pcp||'',PHASES[p.phase||0],p.countries||'',projPct(p)+'%',p.note||'']));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '项目总览');
+  }
+  if(document.getElementById('exp-milestones').checked){
+    const rows=[['项目','里程碑名称','计划日期','备注','状态']];
+    projs.forEach(p=>(p.milestones||[]).forEach(m=>rows.push([p.name,m.name||'',m.date||'',m.remark||'',m.done?'已完成':'未完成'])));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '里程碑进度');
+  }
+  if(document.getElementById('exp-jobs').checked){
+    const rows=[['Job No.','Quotation','PO/Job','产品','型号','Services','AM','PE/PM','CSR','费用(RMB)','状态','备注','关联项目']];
+    jobs.forEach(j=>{const p=db.projects.find(x=>x.id===j.projectId);rows.push([j.job||'',j.quote||'',j.po||'',j.product||'',j.model||'',j.service||'',j.am||'',j.pe||'',j.csr||'',j.cost||0,statusL[j.status]||j.status||'',j.remark||'',p?p.name:'']);});
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Job跟踪表');
+  }
+  if(document.getElementById('exp-docs').checked){
+    const rows=[['项目','资料项目','是否完成','备注']];
+    projs.forEach(p=>(p.certDocs||defaultCertDocs()).forEach(d=>rows.push([p.name,d.name,d.done?'✓ 已完成':'○ 未完成',d.note||''])));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '认证资料清单');
+  }
+  if(document.getElementById('exp-costs').checked){
+    const rows=[['项目','Job No.','服务','费用(RMB)','PO号','费用状态','备注']];
+    projs.forEach(p=>{
+      db.jobs.filter(j=>j.projectId===p.id).forEach(j=>rows.push([p.name,j.job||'',j.service||'',j.cost||0,j.po||'',statusL[j.status]||'',j.remark||'']));
+      (db.updates||[]).filter(u=>u.projectId===p.id&&u.type==='cost').forEach(u=>rows.push([p.name,'—','费用更新',u.cost||0,u.po||'',u.costStatus||'',u.content||'']));
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '费用汇总');
+  }
+  pcs.length && (()=>{const rows=[['项目','类型','名称','版本','负责人','登记日期','截止日期','状态','备注']];pcs.forEach(r=>{const p=db.projects.find(x=>x.id===r.projectId);rows.push([p?p.name:'',typeL[r.type]||r.type,r.name||'',r.ver||'',r.owner||'',r.date||'',r.deadline||'',stL[r.status]||r.status,r.note||'']);});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'认证后记录');})();
+  if(document.getElementById('exp-worklog').checked){
+    const rows=[['时间','标题','分类','内容','标签','关联项目']];
+    (db.worklog||[]).forEach(l=>{const p=db.projects.find(x=>x.id===l.projectId);rows.push([l.time||'',l.title||'',WL_CAT[l.cat]||l.cat||'',l.content||'',l.tags||'',p?p.name:'']);});
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '工作日志');
+  }
+  if(!wb.SheetNames.length){showToast('请至少选择一项导出内容','amber');return;}
+  const date = new Date().toISOString().split('T')[0];
+  XLSX.writeFile(wb, `CertTracker_导出_${date}.xlsx`);
+  showToast(`✅ 已导出 ${wb.SheetNames.length} 个 Sheet 的 Excel 文件`, 'green');
+}
+
+// ════════════════════════ DASHBOARD ════════════════════════
+function renderDash(){
+const active=db.projects.filter(p=>p.phase!==3).length;let week=0;
+db.projects.forEach(p=>(p.milestones||[]).forEach(m=>{if(!m.done&&m.date){const d=daysTo(m.date);if(d!==null&&d>=0&&d<=7)week++;}}));
+const today=new Date().toISOString().split('T')[0];
+const todayLogs=(db.worklog||[]).filter(l=>l.time&&l.time.startsWith(today)).length;
+const eudoc=db.postCerts.filter(r=>r.status==='draft'||r.status==='submitted').length;
+document.getElementById('d-active').textContent=active;document.getElementById('d-week').textContent=week;document.getElementById('d-issues').textContent=todayLogs;document.getElementById('d-eudoc').textContent=eudoc;
+const alerts=collectAlerts();const dA=document.getElementById('dash-alerts');dA.innerHTML=alerts.length?alerts.slice(0,5).map(a=>`<div class="alert ${a.lvl==='urgent'?'red':'amber'}"><span>${a.lvl==='urgent'?'🔴':'🟡'}</span><div><div class="alert-body">${a.msg}</div><div class="alert-sub">${a.sub}</div></div></div>`).join(''):'<div class="empty" style="padding:14px"><div style="font-size:12px">暂无紧急提醒 ✓</div></div>';
+const dP=document.getElementById('dash-prog');dP.innerHTML=db.projects.length?db.projects.map(p=>{const pct=projPct(p);return`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:2px"><span style="font-size:12.5px">${p.name}</span><div style="display:flex;gap:5px"><span class="phase-tag pt-${p.phase||0}">${PHASES[p.phase||0]}</span><span class="mono" style="font-size:11.5px;font-weight:600">${pct}%</span></div></div><div class="pbar"><div class="pbar-fill ${pct===100?'pf-green':'pf-blue'}" style="width:${pct}%"></div></div></div>`;}).join(''):'<div class="empty" style="padding:14px"><div style="font-size:12px">还没有项目</div></div>';}
+
+// ════════════════════════ ALERTS ════════════════════════
+function collectAlerts(){const a=[];db.projects.forEach(p=>{(p.milestones||[]).forEach(m=>{if(m.done)return;const d=daysTo(m.date);if(d===null)return;if(d<0)a.push({lvl:'urgent',msg:`[${p.name}] 里程碑逾期：${m.name}`,sub:`计划 ${fmt(m.date)}，已逾期 ${Math.abs(d)} 天`});else if(d<=3)a.push({lvl:'urgent',msg:`[${p.name}] 里程碑即将到期：${m.name}`,sub:`还剩 ${d} 天`});else if(d<=7)a.push({lvl:'week',msg:`[${p.name}] 本周里程碑：${m.name}`,sub:fmt(m.date)});});});return a;}
+function renderAlerts(){const all=collectAlerts();const ur=all.filter(x=>x.lvl==='urgent');const wk=all.filter(x=>x.lvl==='week');document.getElementById('al-urgent').innerHTML=ur.length?ur.map(a=>`<div class="alert red"><span>🔴</span><div><div class="alert-body">${a.msg}</div><div class="alert-sub">${a.sub}</div></div></div>`).join(''):'<div style="font-size:12px;color:var(--muted);padding:8px">暂无紧急提醒 ✓</div>';document.getElementById('al-week').innerHTML=wk.length?wk.map(a=>`<div class="alert amber"><span>🟡</span><div><div class="alert-body">${a.msg}</div><div class="alert-sub">${a.sub}</div></div></div>`).join(''):'<div style="font-size:12px;color:var(--muted);padding:8px">本周暂无到期项 ✓</div>';}
+function updateBadges(){const all=collectAlerts();const n=all.length;['nb-urgent','nb-alerts'].forEach(id=>{const el=document.getElementById(id);if(!el)return;if(n>0){el.textContent=n;el.style.display='inline';}else el.style.display='none';});const cert=db.projects.filter(p=>p.phase===1).length;const nb=document.getElementById('nb-cert');if(nb){if(cert>0){nb.textContent=cert;nb.style.display='inline';}else nb.style.display='none';}}
+
+// ════════════════════════ MODAL UTILS ════════════════════════
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ════════════════════════ SAMPLE DATA ════════════════════════
+function loadSample(){
+db.projects=[
+{id:1001,pid:'30295',name:'Fish Tape GFT18V-30 / GFT18V-120',apm:'Ni Chenxia (PT-GT/ETS3-Hz)',pjm:'Qian Weiguo / Zhang Austin',eng:'Jin Sen / Liu Jiawei',team:'PT-GT/PHX1',pcb:'2025-03-06',pcp:'2026-03-16',type:'buyout',phase:1,applicant:'Bosch Power Tools (China) Co., Ltd.',mfr:'Robert Bosch Power Tools GmbH',factory:'Zhejiang Burley Tools Co.,LTD.',countries:'EU, CN, US',note:'PCP V3.1, Buyout Manufacturing project',milestones:[{name:'Samples for product certification (C/D-samples)',date:'2026-04-10',remark:'Initial Approval',done:true},{name:'Start of Initial Approval Testing',date:'2026-04-10',remark:'',done:false},{name:'Due date for approval documents',date:'2026-04-10',remark:'',done:false},{name:'C-samples delivery (EU Country Execution)',date:'2026-04-10',remark:'European Union version',done:false}],scope:[{model:'GFT18V-30',part:'3 601 JT0 000',rating:'18V',approval:'1. CB report+cert (EN/BS/AU/NZS) 2. EMC report'},{model:'EU GFT18V-30',part:'3 601 JT0 000',rating:'18V',approval:'1. CB report+cert (EN) 2. EMC report 3. EUDoC'}],certDocs:[{id:'nameplate',name:'铭牌/说明书 (Manual & Nameplate)',done:true,note:''},{id:'nameplate-ul',name:'铭牌背胶 UL 969 证明',done:false,note:''},{id:'schematic',name:'电路示意图 (Circuit Diagram)',done:true,note:''},{id:'bom',name:'BOM (Bill of Materials)',done:true,note:''},{id:'components',name:'元器件清单及相应证书 (Component List & Certs)',done:false,note:'CCL tbd'},{id:'efmea',name:'EFMEA — PCBA 上电子件的开短路',done:false,note:''},{id:'scf',name:'SCF 相关资料 (Safety Critical Functions)',done:true,note:'已完成'},{id:'ra',name:'风险评估 Risk Assessment (RA)',done:true,note:'Done'},{id:'ccl',name:'Critical Component List (CCL)',done:false,note:'By QG3/4'},{id:'country-list',name:'Country List (国家列表)',done:false,note:'To be updated'}],created:'2025-03-06T00:00:00Z',updated:'2026-03-16T00:00:00Z'},
+{id:1002,pid:'',name:'Random Orbit Sander GEX150-5 / GEX150-3',apm:'Ni Chenxia (PT-BE/ETS3-Hz)',pjm:'',eng:'',team:'PT-BE',pcb:'',pcp:'',type:'new',phase:1,applicant:'Bosch Power Tools (China) Co., Ltd.',mfr:'Robert Bosch Power Tools GmbH',factory:'',countries:'CN, EU',note:'Job 6263123-6263135 已提交',milestones:[{name:'CB 62841 测试',date:'2026-05-01',remark:'Job 6263123/6263127',done:false},{name:'SCF 评估完成',date:'2026-04-20',remark:'Job 6263125',done:false},{name:'EMC 测试完成',date:'2026-06-01',remark:'Job 6260557',done:false}],scope:[],certDocs:defaultCertDocs(),created:'2026-01-01T00:00:00Z',updated:'2026-04-08T00:00:00Z'}
+];
+db.jobs=[
+{id:2001,job:'6263123',quote:'7610247-1',po:'9200550396',applicant:'Bosch Power Tools (China) Co. Ltd.',contact:'NI Chenxia (PT-BE/ETS3-Hz)',product:'Random orbit sander',model:'GEX150-5;GEX150-3',service:'CB 62841',am:'Xiaoming',pe:'Yong Liu',csr:'MLI',cost:25000,status:'inprog',projectId:1002},
+{id:2002,job:'6263124',quote:'7610247-1',po:'9200550396',applicant:'Bosch Power Tools (China) Co. Ltd.',contact:'NI Chenxia',product:'Random orbit sander',model:'GEX150-5;GEX150-3',service:'Vibration raw data',am:'Xiaoming',pe:'Jiebin Xu',csr:'MLI',cost:8000,status:'inprog',projectId:1002},
+{id:2003,job:'6263125',quote:'7610247-1',po:'9200550396',applicant:'Bosch Power Tools (China) Co. Ltd.',contact:'NI Chenxia',product:'Random orbit sander',model:'GEX150-5;GEX150-3',service:'SCF assessment',am:'Xiaoming',pe:'Xueyan Zhao',csr:'MLI',cost:12000,status:'pending',projectId:1002},
+{id:2004,job:'6263126',quote:'7610247-1',po:'9200550396',applicant:'Bosch Power Tools (China) Co. Ltd.',contact:'NI Chenxia',product:'Random orbit sander',model:'GEX150-5;GEX150-3',service:'SCF EMC',am:'Xiaoming',pe:'Stefan Zhao',csr:'MLI',cost:15000,status:'pending',projectId:1002},
+{id:2005,job:'6263127',quote:'7610247-1',po:'9200550396',applicant:'Bosch Power Tools (China) Co. Ltd.',contact:'NI Chenxia',product:'Random orbit sander',model:'GEX150-5;GEX150-3',service:'CB 60745',am:'Xiaoming',pe:'Yong Liu',csr:'MLI',cost:20000,status:'pending',projectId:1002},
+{id:2006,job:'6263128',quote:'7610247-1',po:'9200550396',applicant:'Bosch Power Tools (China) Co. Ltd.',contact:'NI Chenxia',product:'Random orbit sander',model:'GEX150-5;GEX150-3',service:'Additional report',am:'Xiaoming',pe:'Yong Liu',csr:'MLI',cost:5000,status:'pending',projectId:1002},
+{id:2007,job:'6260557',quote:'7610247-2',po:'9200550397',applicant:'Bosch Power Tools (China) Co. Ltd.',contact:'NI Chenxia',product:'Random orbit sander',model:'GEX150-5;GEX150-3',service:'EMC',am:'Xiaoming',pe:'Stefan Zhao',csr:'MLI',cost:18000,status:'pending',projectId:1002},
+{id:2008,job:'6263135',quote:'7610247-2',po:'9200550397',applicant:'Bosch Power Tools (China) Co. Ltd.',contact:'NI Chenxia',product:'Random orbit sander',model:'GEX150-5;GEX150-3',service:'Test for inlet and connector',am:'Xiaoming',pe:'Lix Li',csr:'MLI',cost:6000,status:'pending',projectId:1002}
+];
+db.worklog=[
+  {id:5001,title:'GFT18V PCP V3.1 审阅完成',time:'2026-04-14T09:30',cat:'work',content:'完成了 GFT18V-30 的 PCP V3.1 审阅，确认里程碑日期和 EU DoC 信息无误，已发送给 PjM 确认。',tags:'PCP, GFT18V, EU DoC',projectId:1001},
+  {id:5002,title:'IEC 62841-2-21 关键要求知识点',time:'2026-04-14T11:00',cat:'knowledge',content:'- Drain Cleaners 需要特别注意转速限制条款\n- 电缆护套要求：至少 2 层绝缘\n- CB 报告需覆盖所有额定电压范围\n- UN38.3 仅适用于含锂电池版本',tags:'IEC 62841, CB Report, 知识点',projectId:null},
+  {id:5003,title:'与 PjM 同步 GEX150 测试进度',time:'2026-04-13T14:30',cat:'meeting',content:'会议结论：\n1. Job 6263123 CB 测试预计 5月初完成\n2. SCF 评估结果 4月20日前提交\n3. EMC 测试槽期已确认',tags:'GEX150, SCF, 会议',projectId:1002},
+];
+db.postCerts=[{id:4001,projectId:1001,type:'oaddb',date:'2026-03-20',name:'Technical File GFT18V-30 V3.1',ver:'V3.1',status:'submitted',owner:'PjM',deadline:'2026-05-01',note:'等待最终批准'},{id:4002,projectId:1001,type:'eudoc-wp',date:'',name:'EU DoC Work Package - GFT18V-30',ver:'V1.0',status:'draft',owner:'APM',deadline:'2026-06-01',note:'等待 CB 报告完成'}];
+save();}
+
+// ════════════════════════ INIT ════════════════════════
+try {
+  load();
+  if(!db.projects.length) loadSample();
+  document.getElementById('today-lbl').textContent = TODAY.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'});
+  syncAll(); updateBadges(); renderDash(); addMsRow(); addScopeRow();
+  // 检查存储使用量，超过 3MB 提醒备份
+  try {
+    const used = JSON.stringify(db).length;
+    if(used > 3*1024*1024) {
+      setTimeout(()=>showToast(`⚠️ 数据已占用 ${(used/1024/1024).toFixed(1)}MB，建议定期点击「导出备份」保存数据`, 'amber', 6000), 1500);
+    }
+  } catch(e){}
+} catch(e) {
+  console.error('初始化失败：', e);
+  // 最坏情况：清除损坏数据，重新开始
+  try { localStorage.removeItem('ctp_v1'); } catch(e2){}
+  db = {projects:[],jobs:[],notes:[],updates:[],postCerts:[],worklog:[],editProjId:null};
+  try {
+    document.getElementById('today-lbl').textContent = TODAY.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'});
+    syncAll(); updateBadges(); renderDash(); addMsRow(); addScopeRow();
+    showToast('⚠️ 检测到数据异常，已安全重置。如有备份文件请点击「导入备份」恢复', 'amber', 8000);
+  } catch(e2){ console.error('恢复初始化也失败：', e2); }
+}
+</script>
+</body>
+</html>
